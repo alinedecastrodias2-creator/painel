@@ -66,7 +66,12 @@
     }
   });
   window.addEventListener("storage", e => {
-    if (e.key === LS_CACHE) { base = lsGet(LS_CACHE, base); emit(); }
+    if (e.key === LS_CACHE) {
+      const nova = lsGet(LS_CACHE, null);
+      // só aceita uma cópia mais nova e completa (janelas antigas do painel podem gravar cópias vazias)
+      if (nova && nova.exportedAt && nova.collections && (!base.exportedAt || nova.exportedAt > base.exportedAt)) { base = nova; emit(); }
+      else if (base.exportedAt && (!nova || !nova.exportedAt)) lsSet(LS_CACHE, { exportedAt: base.exportedAt, collections: base.collections, savedAt: new Date().toISOString() });
+    }
     if (e.key === LS_PED) { pedidos = lsGet(LS_PED, []); emit(); }
   });
 
