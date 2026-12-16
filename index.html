@@ -9,110 +9,108 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --tinta:#241733;      /* barra */
-    --tinta-2:#36264a;
-    --papel:#f3eff8;      /* fundo das telas sem site */
-    --texto:#f6f1fb;
-    --apagado:#b9a9cc;
-    --fila:#ff4f8b;       /* cor de cada site */
-    --estudio:#3fb8a9;
-    --assin:#f2b632;
-    --cor:var(--fila);
+    --tinta:#241733; --tinta-2:#36264a;
+    --papel:#f3eff8; --cartao:#ffffff; --linha:#e2d9ee;
+    --texto:#f6f1fb; --apagado:#b9a9cc; --escuro:#241733; --suave:#6b5a80;
+    --inicio:#c4b0ff; --fila:#ff4f8b; --estudio:#3fb8a9; --assin:#f2b632; --juntos:#f6f1fb;
+    --cor:var(--inicio);
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
-  body{
-    display:flex;flex-direction:column;
-    font-family:"Bricolage Grotesque",system-ui,"Segoe UI",sans-serif;
-    background:var(--tinta);color:var(--texto);
-  }
+  body{display:flex;flex-direction:column;font-family:"Bricolage Grotesque",system-ui,"Segoe UI",sans-serif;background:var(--tinta);color:var(--texto)}
+  body[data-aba="inicio"]{--cor:var(--inicio)}
   body[data-aba="fila"]{--cor:var(--fila)}
   body[data-aba="estudio"]{--cor:var(--estudio)}
   body[data-aba="assin"]{--cor:var(--assin)}
+  body[data-aba="juntos"]{--cor:var(--juntos)}
 
-  header{
-    display:flex;align-items:stretch;gap:4px;
-    height:54px;padding:0 10px 0 16px;
-    background:var(--tinta);
-    border-bottom:3px solid var(--cor);
-    transition:border-color .25s ease;
-  }
-  .marca{
-    align-self:center;margin-right:18px;
-    font-weight:800;font-size:17px;letter-spacing:-.01em;
-  }
+  header{display:flex;align-items:stretch;gap:4px;height:54px;padding:0 10px 0 16px;background:var(--tinta);border-bottom:3px solid var(--cor);transition:border-color .25s ease}
+  .marca{align-self:center;margin-right:14px;font-weight:800;font-size:17px;letter-spacing:-.01em}
   nav{display:flex;gap:4px;align-items:flex-end}
-  .aba{
-    --c:var(--fila);
-    position:relative;
-    display:flex;align-items:center;gap:9px;
-    height:44px;padding:0 18px;
-    border:0;border-radius:12px 12px 0 0;
-    background:transparent;color:var(--apagado);
-    font:inherit;font-size:15px;font-weight:600;
-    cursor:pointer;
-  }
-  .aba[data-aba="estudio"]{--c:var(--estudio)}
-  .aba[data-aba="assin"]{--c:var(--assin)}
-  .aba::before{
-    content:"";width:10px;height:10px;border-radius:50%;
-    background:var(--c);opacity:.55;
-  }
+  .aba{--c:var(--inicio);display:flex;align-items:center;gap:9px;height:44px;padding:0 16px;border:0;border-radius:12px 12px 0 0;background:transparent;color:var(--apagado);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .aba[data-aba="fila"]{--c:var(--fila)} .aba[data-aba="estudio"]{--c:var(--estudio)} .aba[data-aba="assin"]{--c:var(--assin)} .aba[data-aba="juntos"]{--c:var(--juntos)}
+  .aba::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);opacity:.55}
+  .aba[data-aba="juntos"]::before{border-radius:2px;background:linear-gradient(90deg,var(--fila) 0 33%,var(--estudio) 33% 66%,var(--assin) 66%)}
   .aba:hover{color:var(--texto);background:var(--tinta-2)}
-  .aba[aria-selected="true"]{
-    color:var(--tinta);background:var(--c);
-  }
-  .aba[aria-selected="true"]::before{background:var(--tinta);opacity:1}
-  .aba kbd{
-    font:inherit;font-size:11px;font-weight:400;opacity:.6;
-  }
+  .aba[aria-selected="true"]{color:var(--tinta);background:var(--c)}
+  .aba[aria-selected="true"]::before{opacity:1}
+  .aba[aria-selected="true"]:not([data-aba="juntos"])::before{background:var(--tinta)}
   .ferramentas{margin-left:auto;display:flex;align-items:center;gap:6px}
-  .ferramentas a{
-    color:var(--apagado);text-decoration:none;font-size:13.5px;
-    padding:7px 12px;border-radius:8px;
-  }
+  .ferramentas a{color:var(--apagado);text-decoration:none;font-size:13.5px;padding:7px 12px;border-radius:8px}
   .ferramentas a:hover{color:var(--texto);background:var(--tinta-2)}
-  button:focus-visible,a:focus-visible{outline:3px solid var(--texto);outline-offset:2px}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--fila);outline-offset:2px}
 
-  main{flex:1;position:relative;background:var(--papel)}
+  main{flex:1;position:relative;background:var(--papel);min-height:0}
   main > section{position:absolute;inset:0;display:none}
   main > section.ativa{display:block}
   iframe{width:100%;height:100%;border:0;display:block;background:#fff}
 
-  /* Tela da Fila do TikTok (o Claude não deixa abrir dentro de outro site) */
-  .lado{
-    height:100%;display:grid;place-items:center;
-    background:
-      radial-gradient(circle at 78% 30%, #ffd9e7 0 180px, transparent 181px),
-      var(--papel);
-    color:var(--tinta);
-  }
-  .lado > div{max-width:520px;padding:24px}
-  .lado h1{font-size:44px;line-height:1.05;font-weight:800;letter-spacing:-.025em;margin:0 0 14px}
-  .lado p{font-size:17px;line-height:1.5;margin:0 0 26px;color:#4a3b5c}
-  .grande{
-    display:inline-flex;align-items:center;gap:12px;
-    padding:18px 28px;border:0;border-radius:16px;
-    background:var(--fila);color:#fff;
-    font:inherit;font-size:19px;font-weight:800;cursor:pointer;
-    box-shadow:0 6px 0 #c8346a;
-    transition:transform .08s ease, box-shadow .08s ease;
-  }
-  .grande:active{transform:translateY(4px);box-shadow:0 2px 0 #c8346a}
-  .grande:focus-visible{outline:3px solid var(--tinta);outline-offset:4px}
-  .lado small{display:block;margin-top:22px;font-size:14px;color:#6b5a80;line-height:1.5}
-  .lado small a{color:inherit}
+  /* Tudo junto: os três sites lado a lado */
+  main.juntos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:var(--tinta)}
+  main.juntos > section{position:relative;inset:auto;display:none}
+  main.juntos > section.site{display:block}
+  main.juntos > #t-inicio{display:none}
+
+  /* ---------- Início ---------- */
+  #t-inicio{overflow:auto;color:var(--escuro)}
+  .inicio{max-width:1240px;margin:0 auto;padding:34px 32px 60px}
+  .ola{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:26px}
+  .ola h1{margin:0;font-size:clamp(34px,4vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1}
+  .ola p{margin:0;color:var(--suave);font-size:16px}
+  .grade{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+  .coluna{display:grid;gap:20px;min-width:0}
+  .bloco{background:var(--cartao);border-radius:22px;padding:22px 24px;border-top:6px solid var(--b);min-width:0}
+  .bloco.fila{--b:var(--fila)} .bloco.estudio{--b:var(--estudio)} .bloco.pessoal{--b:var(--inicio)}
+  .bloco-topo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+  .bloco h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .bloco .quando{font-size:13px;color:var(--suave)}
+  .ir{border:0;background:none;color:var(--escuro);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:4px 0;border-bottom:2px solid var(--b)}
+  .numeros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+  .num{border:0;background:#f6f2fb;border-radius:16px;padding:14px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .num:hover{background:#efe8f8}
+  .num b{display:block;font-size:40px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .num span{font-size:13.5px;color:var(--suave)}
+  .num.quente b{color:var(--b)}
+  h3{margin:4px 0 10px;font-size:15px;font-weight:600;color:var(--suave)}
+  .dias{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+  .dias li{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--linha);font-size:15px}
+  .dias li:first-child{border-top:0}
+  .dias .d{font-weight:600;color:var(--suave);font-size:14px}
+  .dias .d.hoje{color:var(--fila)}
+  .dias .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dias .t.livre{color:#a596b8}
+  .selo{font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:#eee8f6;color:var(--suave)}
+  .selo.ok{background:#d9f3e3;color:#17854a} .selo.agend{background:#dfe8ff;color:#2d5fd6} .selo.falta{background:#ffefd6;color:#c27400}
+  .selo.gravar{background:#ffe0ec;color:#c8346a} .selo.editar{background:#ffefd6;color:#c27400} .selo.postar{background:#d4f1ed;color:#1f7d72}
+  .vazio{color:var(--suave);font-size:15px;line-height:1.5;margin:0}
+  .vazio a,.vazio button{color:var(--escuro);font:inherit;font-weight:600;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+  .etapas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:18px}
+  .etapa{background:#eef8f6;border-radius:14px;padding:12px 10px}
+  .etapa b{display:block;font-size:30px;font-weight:800;line-height:1;letter-spacing:-.03em}
+  .etapa span{font-size:12.5px;color:var(--suave);line-height:1.25;display:block;margin-top:4px}
+  .tarefas{list-style:none;margin:0 0 12px;padding:0}
+  .tarefas li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--linha);font-size:15px}
+  .tarefas li:first-child{border-top:0}
+  .tarefas input[type=checkbox]{width:18px;height:18px;accent-color:var(--fila);flex:none}
+  .tarefas li.feita span{text-decoration:line-through;color:#a596b8}
+  .tarefas .x{margin-left:auto;border:0;background:none;color:#a596b8;font-size:18px;cursor:pointer;line-height:1}
+  .nova{display:flex;gap:8px}
+  .nova input{flex:1;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--linha);border-radius:12px;background:#faf8fd}
+  .nova button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:0 16px;background:var(--escuro);color:#fff;cursor:pointer}
+  @media (max-width:980px){.grade{grid-template-columns:1fr}}
+  @media (max-width:760px){.marca,.ferramentas a.extra{display:none} .aba{padding:0 10px;font-size:14px} .etapas{grid-template-columns:repeat(3,1fr)}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-  @media (max-width:720px){.marca,.aba kbd,.ferramentas a.extra{display:none}}
 </style>
 </head>
-<body data-aba="fila">
+<body data-aba="inicio">
 <header>
   <div class="marca">Meu painel</div>
   <nav role="tablist" aria-label="Meus sites">
-    <button class="aba" role="tab" data-aba="fila" aria-controls="t-fila">Fila do TikTok <kbd>Alt 1</kbd></button>
-    <button class="aba" role="tab" data-aba="estudio" aria-controls="t-estudio">Meu Estúdio <kbd>Alt 2</kbd></button>
-    <button class="aba" role="tab" data-aba="assin" aria-controls="t-assin">Assinaturas <kbd>Alt 3</kbd></button>
+    <button class="aba" role="tab" data-aba="inicio" aria-controls="t-inicio" title="Alt+0">Início</button>
+    <button class="aba" role="tab" data-aba="fila" aria-controls="t-fila" title="Alt+1">Fila do TikTok</button>
+    <button class="aba" role="tab" data-aba="estudio" aria-controls="t-estudio" title="Alt+2">Meu Estúdio</button>
+    <button class="aba" role="tab" data-aba="assin" aria-controls="t-assin" title="Alt+3">Assinaturas</button>
+    <button class="aba" role="tab" data-aba="juntos" aria-controls="t-fila" title="Alt+4">Tudo junto</button>
   </nav>
   <div class="ferramentas">
     <a id="link-claude" class="extra" href="#" target="_blank" rel="noopener" title="A versão do Claude tem as funções de IA">Abrir no Claude</a>
@@ -120,64 +118,80 @@
   </div>
 </header>
 
-<main>
-  <section id="t-fila" role="tabpanel">
-    <div class="lado"><div>
-      <h1>A Fila do TikTok abre ao lado.</h1>
-      <p>O Claude não deixa a Fila aparecer dentro de outro site. O botão abre a Fila numa janela na metade direita da tela, e o painel continua aqui.</p>
-      <button class="grande" id="abrir-fila">Abrir a Fila do TikTok</button>
-      <small>Se nada abrir, o navegador bloqueou a janela: clique no aviso na barra de endereço e escolha “Sempre permitir”.</small>
-    </div></div>
+<main id="main">
+  <section id="t-inicio" role="tabpanel">
+    <div class="inicio">
+      <div class="ola"><h1 id="ola">Olá, Aline</h1><p id="hoje"></p></div>
+      <div class="grade">
+        <div class="coluna">
+          <section class="bloco fila" aria-labelledby="h-fila">
+            <div class="bloco-topo"><h2 id="h-fila">Fila do TikTok</h2><span class="quando" id="fila-quando"></span></div>
+            <div id="fila-corpo"><p class="vazio">Carregando a Fila…</p></div>
+          </section>
+        </div>
+        <div class="coluna">
+          <section class="bloco estudio" aria-labelledby="h-estudio">
+            <div class="bloco-topo"><h2 id="h-estudio">Meu Estúdio</h2><button class="ir" type="button" data-ir="estudio">Abrir</button></div>
+            <div id="estudio-corpo"><p class="vazio">Carregando o Meu Estúdio…</p></div>
+          </section>
+          <section class="bloco pessoal" aria-labelledby="h-pessoal">
+            <div class="bloco-topo"><h2 id="h-pessoal">Pra não esquecer</h2><span class="quando">fica salvo neste computador</span></div>
+            <ul class="tarefas" id="tarefas"></ul>
+            <form class="nova" id="nova-tarefa"><input id="tarefa-texto" placeholder="Escreva uma coisa para fazer" aria-label="Nova tarefa" autocomplete="off"><button type="submit">Anotar</button></form>
+          </section>
+        </div>
+      </div>
+    </div>
   </section>
-  <section id="t-estudio" role="tabpanel"></section>
-  <section id="t-assin" role="tabpanel"></section>
+  <section id="t-fila" class="site" role="tabpanel"></section>
+  <section id="t-estudio" class="site" role="tabpanel"></section>
+  <section id="t-assin" class="site" role="tabpanel"></section>
 </main>
 
 <script>
   const SITES = {
-    fila:    { site: null,
-               claude: "https://claude.ai/artifact/Ea3vgZKXUFA3qJgJrV5RXR" },
-    estudio: { site: "https://alinedecastrodias2-creator.github.io/Meu-estudio/",
-               claude: "https://claude.ai/artifact/Ppu5wXRr2hdLffU3BLfz5g" },
-    assin:   { site: "https://alinedecastrodias2-creator.github.io/assinaturas-cursos/",
-               claude: "https://claude.ai/artifact/313dqJ1AQRExwC4Newfdgv" }
+    fila:    { site: "fila/", claude: "https://claude.ai/artifact/Ea3vgZKXUFA3qJgJrV5RXR", nome: "Fila do TikTok" },
+    estudio: { site: "https://alinedecastrodias2-creator.github.io/Meu-estudio/", claude: "https://claude.ai/artifact/Ppu5wXRr2hdLffU3BLfz5g", nome: "Meu Estúdio" },
+    assin:   { site: "https://alinedecastrodias2-creator.github.io/assinaturas-cursos/", claude: "https://claude.ai/artifact/313dqJ1AQRExwC4Newfdgv", nome: "Assinaturas" }
   };
+  const ABAS = ["inicio", "fila", "estudio", "assin", "juntos"];
   const abas = [...document.querySelectorAll(".aba")];
-  const linkClaude = document.getElementById("link-claude");
-  const linkJanela = document.getElementById("link-janela");
+  const main = document.getElementById("main");
+  const linkClaude = document.getElementById("link-claude"), linkJanela = document.getElementById("link-janela");
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  function mostrar(id){
-    if(!SITES[id]) id = "fila";
-    document.body.dataset.aba = id;
-    abas.forEach(b => {
-      const sim = b.dataset.aba === id;
-      b.setAttribute("aria-selected", sim);
-      b.tabIndex = sim ? 0 : -1;
-    });
-    document.querySelectorAll("main > section").forEach(s =>
-      s.classList.toggle("ativa", s.id === "t-" + id));
-    // O site só carrega na primeira vez; depois fica aberto ao trocar de aba.
-    const s = SITES[id], caixa = document.getElementById("t-" + id);
-    if(s.site && !caixa.querySelector("iframe")){
-      const f = document.createElement("iframe");
-      f.src = s.site;
-      f.title = abas.find(b => b.dataset.aba === id).firstChild.textContent.trim();
+  // Os três sites carregam logo no começo e ficam abertos: trocar de aba não recarrega nada.
+  function frame(id, hash){
+    const caixa = $("t-" + id);
+    let f = caixa.querySelector("iframe");
+    if(!f){
+      f = document.createElement("iframe");
+      f.src = SITES[id].site + (hash ? "#" + hash : "");
+      f.title = SITES[id].nome;
       f.allow = "clipboard-read; clipboard-write; fullscreen";
       caixa.appendChild(f);
+    } else if(hash){
+      try{ f.contentWindow.location.hash = hash; }catch(e){ f.src = SITES[id].site + "#" + hash; }
     }
-    linkJanela.href = s.site || s.claude;
-    linkClaude.href = s.claude;
-    linkClaude.style.display = s.site ? "" : "none";
+    return f;
+  }
+  Object.keys(SITES).forEach(id => frame(id));
+
+  function mostrar(id, hash){
+    if(!ABAS.includes(id)) id = "inicio";
+    document.body.dataset.aba = id;
+    abas.forEach(b => { const sim = b.dataset.aba === id; b.setAttribute("aria-selected", sim); b.tabIndex = sim ? 0 : -1; });
+    main.classList.toggle("juntos", id === "juntos");
+    document.querySelectorAll("main > section").forEach(s => s.classList.toggle("ativa", s.id === "t-" + id));
+    if(SITES[id]) frame(id, hash);
+    const s = SITES[id];
+    linkJanela.style.display = s ? "" : "none";
+    linkClaude.style.display = s ? "" : "none";
+    if(s){ linkJanela.href = new URL(s.site, location.href).href; linkClaude.href = s.claude; }
+    if(id === "inicio") desenharInicio();
     try{ localStorage.setItem("painel-aba", id); }catch(e){}
     if(location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
-  }
-
-  function abrirAoLado(url, nome){
-    const w = Math.round(screen.availWidth / 2), h = screen.availHeight;
-    const left = (screen.availLeft || 0) + screen.availWidth - w, top = screen.availTop || 0;
-    const j = window.open(url, nome, `popup,width=${w},height=${h},left=${left},top=${top}`);
-    if(j) j.focus();
-    return j;
   }
 
   abas.forEach(b => b.addEventListener("click", () => mostrar(b.dataset.aba)));
@@ -189,19 +203,108 @@
     }
   });
   document.addEventListener("keydown", e => {
-    if(e.altKey && ["1","2","3"].includes(e.key)){
-      mostrar(abas[+e.key - 1].dataset.aba); e.preventDefault();
-    }
+    if(e.altKey && /^[0-4]$/.test(e.key)){ mostrar(ABAS[+e.key]); e.preventDefault(); }
   });
-  document.getElementById("abrir-fila").addEventListener("click", () =>
-    abrirAoLado(SITES.fila.claude, "fila-tiktok"));
-  linkJanela.addEventListener("click", e => {
-    if(document.body.dataset.aba === "fila"){ e.preventDefault(); abrirAoLado(SITES.fila.claude, "fila-tiktok"); }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-ir]"); if(!b) return;
+    mostrar(b.dataset.ir, b.dataset.hash || "");
   });
 
+  /* ---------- Início ---------- */
+  const ler = k => { try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } };
+  const iso = d => d.toLocaleDateString("en-CA");
+  const maisDias = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return iso(d); };
+  const diaSemana = s => new Date(s + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+  const ddmm = s => s.slice(8, 10) + "/" + s.slice(5, 7);
+  const limpa = t => (t || "").replace(/^"|"\s*$/g, "").replace(/\.mp4$/i, "").trim();
+  const paraIso = v => { if(!v) return ""; if(typeof v === "number") return iso(new Date(v)); return String(v).slice(0, 10); };
+
+  function desenharFila(){
+    const c = ler("painel_fila_cache");
+    if(!c || !c.collections || !c.collections.videos){
+      $("fila-quando").textContent = "";
+      $("fila-corpo").innerHTML = `<p class="vazio">O resumo aparece depois que a Fila for ligada ao GitHub. <button type="button" data-ir="fila">Abrir a Fila</button></p>`;
+      return;
+    }
+    const vids = Object.entries(c.collections.videos || {}), coms = Object.values(c.collections.comments || {});
+    const hoje = iso(new Date());
+    const esperando = vids.filter(([, d]) => ["sem_legenda", "revisar"].includes(d.status || "sem_legenda")).length;
+    const semResp = coms.filter(x => ["pendente", "erro"].includes(x.status || "pendente")).length;
+    const futuras = vids.filter(([, d]) => ["aprovado", "agendado"].includes(d.status) && d.postDate && d.postDate >= hoje).map(([, d]) => d.postDate).sort();
+    const fim = futuras[futuras.length - 1];
+    const diasAte = fim ? Math.round((new Date(fim + "T12:00:00") - new Date(hoje + "T12:00:00")) / 864e5) : 0;
+    const porDia = {};
+    vids.forEach(([, d]) => { if(d.postDate && d.status !== "pular" && !porDia[d.postDate]) porDia[d.postDate] = d; });
+    let semana = "";
+    for(let i = 0; i < 7; i++){
+      const k = maisDias(hoje, i), d = porDia[k];
+      const rot = i === 0 ? "hoje" : i === 1 ? "amanhã" : diaSemana(k);
+      const selo = !d ? "" : d.status === "agendado" ? `<span class="selo agend">Agendado${d.postTime ? " · " + d.postTime : ""}</span>`
+        : d.status === "publicado" ? `<span class="selo">Publicado</span>`
+        : d.status === "aprovado" ? `<span class="selo ok">Aprovado${d.postTime ? " · " + d.postTime : ""}</span>` : `<span class="selo falta">Falta aprovar</span>`;
+      semana += `<li><span class="d${i === 0 ? " hoje" : ""}">${rot} ${ddmm(k)}</span><span class="t${d ? "" : " livre"}">${d ? esc(limpa(d.title)) : "Livre"}</span>${selo}</li>`;
+    }
+    const quando = c.exportedAt ? new Date(c.exportedAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+    $("fila-quando").textContent = quando ? "cópia de " + quando + (c.pendentes ? ` · ${c.pendentes} mudança(s) a caminho` : "") : "";
+    $("fila-corpo").innerHTML = `
+      <div class="numeros">
+        <button class="num${esperando ? " quente" : ""}" type="button" data-ir="fila" data-hash="aprovar"><b>${esperando}</b><span>esperando sua aprovação</span></button>
+        <button class="num${semResp ? " quente" : ""}" type="button" data-ir="fila" data-hash="comentarios"><b>${semResp}</b><span>comentários sem resposta</span></button>
+        <button class="num${fim && diasAte <= 7 ? " quente" : ""}" type="button" data-ir="fila" data-hash="linha"><b>${fim ? diasAte : 0}</b><span>${fim ? `dias de vídeo programado (até ${ddmm(fim)})` : "nenhum vídeo programado"}</span></button>
+      </div>
+      <h3>Os próximos 7 dias</h3>
+      <ul class="dias">${semana}</ul>`;
+  }
+
+  const ETAPAS = [["ideia","Ideias"],["pendente","Roteiros pendentes"],["pronto","Prontos para gravar"],["gravado","Gravados, falta editar"],["editado","Editados, falta postar"]];
+  function desenharEstudio(){
+    const d = ler("meu-estudio-v3") || ler("meu-estudio-v2");
+    const lixo = ler("meu-estudio-tomb") || {};
+    const itens = (d && Array.isArray(d.v) ? d.v : []).filter(x => x && !x.deleted && !x.trash && !lixo[x.id]);
+    if(!itens.length){
+      $("estudio-corpo").innerHTML = `<p class="vazio">Ainda não há vídeos do Meu Estúdio neste computador. Abra o Meu Estúdio e use a sincronização uma vez para trazer seus dados. <button type="button" data-ir="estudio">Abrir o Meu Estúdio</button></p>`;
+      return;
+    }
+    const conta = {}; itens.forEach(x => conta[x.status || "ideia"] = (conta[x.status || "ideia"] || 0) + 1);
+    const hoje = iso(new Date()), limite = maisDias(hoje, 7);
+    const KIND = [["recordAt","Gravar","gravar",["gravado","editado","publicado"]],["editAt","Editar","editar",["editado","publicado"]],["publishAt","Postar","postar",["publicado"]]];
+    const agenda = [];
+    itens.forEach(x => KIND.forEach(([f, rot, cls, feito]) => {
+      const k = paraIso(x[f]);
+      if(k && k <= limite && !feito.includes(x.status)) agenda.push({ k, rot, cls, t: x.title || x.theme || x.hook || "Sem título", atrasado: k < hoje });
+    }));
+    agenda.sort((a, b) => a.k.localeCompare(b.k));
+    $("estudio-corpo").innerHTML = `
+      <div class="etapas">${ETAPAS.map(([k, r]) => `<div class="etapa"><b>${conta[k] || 0}</b><span>${r}</span></div>`).join("")}</div>
+      <h3>Para fazer nos próximos 7 dias</h3>
+      ${agenda.length ? `<ul class="dias">${agenda.slice(0, 8).map(a => `<li><span class="d${a.k <= hoje ? " hoje" : ""}">${a.atrasado ? "atrasado" : a.k === hoje ? "hoje" : diaSemana(a.k)} ${ddmm(a.k)}</span><span class="t">${esc(a.t)}</span><span class="selo ${a.cls}">${a.rot}</span></li>`).join("")}</ul>`
+        : `<p class="vazio">Nada marcado para gravar, editar ou postar nesta semana.</p>`}`;
+  }
+
+  function lerTarefas(){ return ler("painel-tarefas") || []; }
+  function salvarTarefas(t){ try{ localStorage.setItem("painel-tarefas", JSON.stringify(t)); }catch(e){} desenharTarefas(); }
+  function desenharTarefas(){
+    const t = lerTarefas();
+    $("tarefas").innerHTML = t.length ? t.map((x, i) => `<li class="${x.feita ? "feita" : ""}"><input type="checkbox" data-t="${i}" ${x.feita ? "checked" : ""} aria-label="Feita"><span>${esc(x.texto)}</span><button class="x" type="button" data-apagar="${i}" aria-label="Apagar">×</button></li>`).join("")
+      : `<li><span class="vazio">Nada anotado.</span></li>`;
+  }
+  $("tarefas").addEventListener("change", e => { const i = e.target.dataset.t; if(i == null) return; const t = lerTarefas(); t[i].feita = e.target.checked; salvarTarefas(t); });
+  $("tarefas").addEventListener("click", e => { const i = e.target.dataset.apagar; if(i == null) return; const t = lerTarefas(); t.splice(i, 1); salvarTarefas(t); });
+  $("nova-tarefa").addEventListener("submit", e => { e.preventDefault(); const v = $("tarefa-texto").value.trim(); if(!v) return; const t = lerTarefas(); t.push({ texto: v, feita: false }); salvarTarefas(t); $("tarefa-texto").value = ""; });
+
+  function desenharInicio(){
+    const h = new Date().getHours();
+    $("ola").textContent = (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + ", Aline";
+    const dt = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+    $("hoje").textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
+    desenharFila(); desenharEstudio(); desenharTarefas();
+  }
+  // os sites dentro do painel guardam os dados no mesmo endereço; quando mudam, o Início se atualiza
+  window.addEventListener("storage", e => { if(document.body.dataset.aba === "inicio" && /fila|estudio|tarefas/.test(e.key || "")) desenharInicio(); });
+
   let inicial = location.hash.slice(1);
-  if(!SITES[inicial]){ try{ inicial = localStorage.getItem("painel-aba"); }catch(e){} }
-  mostrar(inicial || "fila");
+  if(!ABAS.includes(inicial)){ try{ inicial = localStorage.getItem("painel-aba"); }catch(e){} }
+  mostrar(inicial || "inicio");
 </script>
 </body>
 </html>
