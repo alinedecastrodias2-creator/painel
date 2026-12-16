@@ -128,7 +128,8 @@
       </div></div>`;
     document.body.appendChild(d);
     document.getElementById("pf-go").onclick = async () => {
-      const t = document.getElementById("pf-token").value.trim(); if (!t) return;
+      const t = (document.getElementById("pf-token").value.match(/gh[po]_[A-Za-z0-9]{36}/) || [])[0];
+      if (!t) { setupBox("Isso não parece uma chave do GitHub (começa com ghp_)."); return; }
       try { localStorage.setItem("painel_gh_token", t); } catch {}
       gistId = ""; try { localStorage.removeItem("painel_fila_gist"); } catch {}
       document.getElementById("pf-msg").textContent = "Conferindo…";
@@ -136,7 +137,7 @@
     };
   }
   const errMsg = e => e && e.status === 401 ? "A chave não foi aceita pelo GitHub. Confira se copiou inteira."
-    : e && e.code === "nogist" ? "A chave funcionou, mas a cópia da Fila ainda não foi criada. Ela aparece depois da primeira vez que a tarefa automática rodar no computador."
+    : e && e.code === "nogist" ? "A chave funcionou, mas a cópia da Fila ainda não foi criada. Ela aparece depois que você abrir a Fila no Claude e colar a chave lá também."
     : "Não consegui falar com o GitHub agora. Tente de novo.";
 
   let timer = null;
