@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu painel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --tinta:#241733;      /* barra */
+    --tinta-2:#36264a;
+    --papel:#f3eff8;      /* fundo das telas sem site */
+    --texto:#f6f1fb;
+    --apagado:#b9a9cc;
+    --fila:#ff4f8b;       /* cor de cada site */
+    --estudio:#3fb8a9;
+    --assin:#f2b632;
+    --cor:var(--fila);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    display:flex;flex-direction:column;
+    font-family:"Bricolage Grotesque",system-ui,"Segoe UI",sans-serif;
+    background:var(--tinta);color:var(--texto);
+  }
+  body[data-aba="fila"]{--cor:var(--fila)}
+  body[data-aba="estudio"]{--cor:var(--estudio)}
+  body[data-aba="assin"]{--cor:var(--assin)}
+
+  header{
+    display:flex;align-items:stretch;gap:4px;
+    height:54px;padding:0 10px 0 16px;
+    background:var(--tinta);
+    border-bottom:3px solid var(--cor);
+    transition:border-color .25s ease;
+  }
+  .marca{
+    align-self:center;margin-right:18px;
+    font-weight:800;font-size:17px;letter-spacing:-.01em;
+  }
+  nav{display:flex;gap:4px;align-items:flex-end}
+  .aba{
+    --c:var(--fila);
+    position:relative;
+    display:flex;align-items:center;gap:9px;
+    height:44px;padding:0 18px;
+    border:0;border-radius:12px 12px 0 0;
+    background:transparent;color:var(--apagado);
+    font:inherit;font-size:15px;font-weight:600;
+    cursor:pointer;
+  }
+  .aba[data-aba="estudio"]{--c:var(--estudio)}
+  .aba[data-aba="assin"]{--c:var(--assin)}
+  .aba::before{
+    content:"";width:10px;height:10px;border-radius:50%;
+    background:var(--c);opacity:.55;
+  }
+  .aba:hover{color:var(--texto);background:var(--tinta-2)}
+  .aba[aria-selected="true"]{
+    color:var(--tinta);background:var(--c);
+  }
+  .aba[aria-selected="true"]::before{background:var(--tinta);opacity:1}
+  .aba kbd{
+    font:inherit;font-size:11px;font-weight:400;opacity:.6;
+  }
+  .ferramentas{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .ferramentas a{
+    color:var(--apagado);text-decoration:none;font-size:13.5px;
+    padding:7px 12px;border-radius:8px;
+  }
+  .ferramentas a:hover{color:var(--texto);background:var(--tinta-2)}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--texto);outline-offset:2px}
+
+  main{flex:1;position:relative;background:var(--papel)}
+  main > section{position:absolute;inset:0;display:none}
+  main > section.ativa{display:block}
+  iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+
+  /* Tela da Fila do TikTok (o Claude não deixa abrir dentro de outro site) */
+  .lado{
+    height:100%;display:grid;place-items:center;
+    background:
+      radial-gradient(circle at 78% 30%, #ffd9e7 0 180px, transparent 181px),
+      var(--papel);
+    color:var(--tinta);
+  }
+  .lado > div{max-width:520px;padding:24px}
+  .lado h1{font-size:44px;line-height:1.05;font-weight:800;letter-spacing:-.025em;margin:0 0 14px}
+  .lado p{font-size:17px;line-height:1.5;margin:0 0 26px;color:#4a3b5c}
+  .grande{
+    display:inline-flex;align-items:center;gap:12px;
+    padding:18px 28px;border:0;border-radius:16px;
+    background:var(--fila);color:#fff;
+    font:inherit;font-size:19px;font-weight:800;cursor:pointer;
+    box-shadow:0 6px 0 #c8346a;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .grande:active{transform:translateY(4px);box-shadow:0 2px 0 #c8346a}
+  .grande:focus-visible{outline:3px solid var(--tinta);outline-offset:4px}
+  .lado small{display:block;margin-top:22px;font-size:14px;color:#6b5a80;line-height:1.5}
+  .lado small a{color:inherit}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media (max-width:720px){.marca,.aba kbd,.ferramentas a.extra{display:none}}
+</style>
+</head>
+<body data-aba="fila">
+<header>
+  <div class="marca">Meu painel</div>
+  <nav role="tablist" aria-label="Meus sites">
+    <button class="aba" role="tab" data-aba="fila" aria-controls="t-fila">Fila do TikTok <kbd>Alt 1</kbd></button>
+    <button class="aba" role="tab" data-aba="estudio" aria-controls="t-estudio">Meu Estúdio <kbd>Alt 2</kbd></button>
+    <button class="aba" role="tab" data-aba="assin" aria-controls="t-assin">Assinaturas <kbd>Alt 3</kbd></button>
+  </nav>
+  <div class="ferramentas">
+    <a id="link-claude" class="extra" href="#" target="_blank" rel="noopener" title="A versão do Claude tem as funções de IA">Abrir no Claude</a>
+    <a id="link-janela" href="#" target="_blank" rel="noopener">Abrir em outra janela</a>
+  </div>
+</header>
+
+<main>
+  <section id="t-fila" role="tabpanel">
+    <div class="lado"><div>
+      <h1>A Fila do TikTok abre ao lado.</h1>
+      <p>O Claude não deixa a Fila aparecer dentro de outro site. O botão abre a Fila numa janela na metade direita da tela, e o painel continua aqui.</p>
+      <button class="grande" id="abrir-fila">Abrir a Fila do TikTok</button>
+      <small>Se nada abrir, o navegador bloqueou a janela: clique no aviso na barra de endereço e escolha “Sempre permitir”.</small>
+    </div></div>
+  </section>
+  <section id="t-estudio" role="tabpanel"></section>
+  <section id="t-assin" role="tabpanel"></section>
+</main>
+
+<script>
+  const SITES = {
+    fila:    { site: null,
+               claude: "https://claude.ai/artifact/Ea3vgZKXUFA3qJgJrV5RXR" },
+    estudio: { site: "https://alinedecastrodias2-creator.github.io/Meu-estudio/",
+               claude: "https://claude.ai/artifact/Ppu5wXRr2hdLffU3BLfz5g" },
+    assin:   { site: "https://alinedecastrodias2-creator.github.io/assinaturas-cursos/",
+               claude: "https://claude.ai/artifact/313dqJ1AQRExwC4Newfdgv" }
+  };
+  const abas = [...document.querySelectorAll(".aba")];
+  const linkClaude = document.getElementById("link-claude");
+  const linkJanela = document.getElementById("link-janela");
+
+  function mostrar(id){
+    if(!SITES[id]) id = "fila";
+    document.body.dataset.aba = id;
+    abas.forEach(b => {
+      const sim = b.dataset.aba === id;
+      b.setAttribute("aria-selected", sim);
+      b.tabIndex = sim ? 0 : -1;
+    });
+    document.querySelectorAll("main > section").forEach(s =>
+      s.classList.toggle("ativa", s.id === "t-" + id));
+    // O site só carrega na primeira vez; depois fica aberto ao trocar de aba.
+    const s = SITES[id], caixa = document.getElementById("t-" + id);
+    if(s.site && !caixa.querySelector("iframe")){
+      const f = document.createElement("iframe");
+      f.src = s.site;
+      f.title = abas.find(b => b.dataset.aba === id).firstChild.textContent.trim();
+      f.allow = "clipboard-read; clipboard-write; fullscreen";
+      caixa.appendChild(f);
+    }
+    linkJanela.href = s.site || s.claude;
+    linkClaude.href = s.claude;
+    linkClaude.style.display = s.site ? "" : "none";
+    try{ localStorage.setItem("painel-aba", id); }catch(e){}
+    if(location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+  }
+
+  function abrirAoLado(url, nome){
+    const w = Math.round(screen.availWidth / 2), h = screen.availHeight;
+    const left = (screen.availLeft || 0) + screen.availWidth - w, top = screen.availTop || 0;
+    const j = window.open(url, nome, `popup,width=${w},height=${h},left=${left},top=${top}`);
+    if(j) j.focus();
+    return j;
+  }
+
+  abas.forEach(b => b.addEventListener("click", () => mostrar(b.dataset.aba)));
+  document.querySelector("nav").addEventListener("keydown", e => {
+    const i = abas.findIndex(b => b.dataset.aba === document.body.dataset.aba);
+    if(e.key === "ArrowRight" || e.key === "ArrowLeft"){
+      const n = abas[(i + (e.key === "ArrowRight" ? 1 : abas.length - 1)) % abas.length];
+      mostrar(n.dataset.aba); n.focus(); e.preventDefault();
+    }
+  });
+  document.addEventListener("keydown", e => {
+    if(e.altKey && ["1","2","3"].includes(e.key)){
+      mostrar(abas[+e.key - 1].dataset.aba); e.preventDefault();
+    }
+  });
+  document.getElementById("abrir-fila").addEventListener("click", () =>
+    abrirAoLado(SITES.fila.claude, "fila-tiktok"));
+  linkJanela.addEventListener("click", e => {
+    if(document.body.dataset.aba === "fila"){ e.preventDefault(); abrirAoLado(SITES.fila.claude, "fila-tiktok"); }
+  });
+
+  let inicial = location.hash.slice(1);
+  if(!SITES[inicial]){ try{ inicial = localStorage.getItem("painel-aba"); }catch(e){} }
+  mostrar(inicial || "fila");
+</script>
+</body>
+</html>
