@@ -1,0 +1,944 @@
+<!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fila do TikTok</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Cópia da Fila do TikTok do Claude, para abrir dentro do painel. Os dados vêm pela ponte (ponte.js). */
+:root {
+  color-scheme: light;
+  --page: #e9e4f3; --surface: #ffffff; --surface-2: #f5f2fb;
+  --ink: #22133f; --muted: #6a5d86; --line: #ddd5ec; --grid: #ece7f5;
+  --hero: #22123f; --hero-2: #2f1a55; --hero-ink: #f3eeff; --hero-muted: #b4a6d6; --lilac: #c4b0ff;
+  --accent: #3f1f8c; --accent-ink: #ffffff; --spark: #ff4f8b;
+  --st-none: #8a80a0;  --st-none-bg: #efecf5;
+  --st-rev: #c27400;   --st-rev-bg: #ffefd6;
+  --st-ok: #17854a;    --st-ok-bg: #d9f3e3;
+  --st-sched: #2d5fd6; --st-sched-bg: #dfe8ff;
+  --st-pub: #22133f;   --st-pub-bg: #e4ddf2;
+  --st-skip: #c4425a;  --st-skip-bg: #fbe3e8;
+  --f-display: "Syne", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r: 18px; --side: 248px;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { background: var(--page); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.5; }
+:is(button, input, select, textarea, [tabindex], a):focus-visible { outline: 2px solid var(--spark); outline-offset: 2px; }
+button { font: inherit; }
+
+/* ---------- sidebar ---------- */
+.side {
+  position: fixed; top: 0; left: 0; bottom: 0; width: var(--side); z-index: 10;
+  background: radial-gradient(400px 300px at 0% 0%, rgb(196 176 255 / .14), transparent 70%), var(--hero);
+  color: var(--hero-ink); display: grid; grid-template-rows: auto 1fr auto; gap: 24px;
+  padding: calc(26px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.brand { padding: 0 8px; }
+.brand .eyebrow { font-family: var(--f-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--lilac); }
+.brand b { display: block; font-family: var(--f-display); font-weight: 800; font-size: 26px; line-height: 1; letter-spacing: -0.03em; margin-top: 6px; }
+.brand b em { font-style: normal; color: var(--lilac); }
+.nav { display: grid; gap: 4px; align-content: start; }
+.nav button {
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center;
+  padding: 11px 12px; border-radius: 12px; color: var(--hero-muted); font-weight: 600; font-size: 14px;
+}
+.nav button:hover { background: rgb(255 255 255 / .06); color: var(--hero-ink); }
+.nav button[aria-current="page"] { background: var(--hero-ink); color: var(--hero); }
+.nav button:focus-visible { outline: 2px solid var(--spark); }
+.nav svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav .badge { font-family: var(--f-mono); font-size: 11px; font-weight: 600; min-width: 22px; text-align: center; padding: 1px 7px; border-radius: 99px; background: rgb(255 255 255 / .1); }
+.nav .badge.hot { background: var(--spark); color: #fff; }
+.nav button[aria-current="page"] .badge { background: var(--hero); color: var(--hero-ink); }
+.nav button[aria-current="page"] .badge.hot { background: var(--spark); color: #fff; }
+.side-foot { display: grid; gap: 10px; padding: 0 8px; }
+.live { font-family: var(--f-mono); font-size: 11px; color: var(--hero-muted); display: inline-flex; gap: 8px; align-items: center; }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: #5fe39a; box-shadow: 0 0 0 4px rgb(95 227 154 / .18); flex: none; }
+.side-foot p { margin: 0; font-size: 12px; color: var(--hero-muted); }
+
+/* ---------- main ---------- */
+.main { margin-left: var(--side); padding: calc(28px + env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-right, 0px)) calc(72px + env(safe-area-inset-bottom, 0px)) 28px; min-width: 0; }
+.view { max-width: 1180px; margin: 0 auto; display: grid; gap: 18px; }
+.vhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 24px; }
+.vhead h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 4vw, 44px); line-height: 1; letter-spacing: -0.03em; margin: 0; }
+.vhead p { margin: 8px 0 0; color: var(--muted); max-width: 60ch; }
+.card { background: var(--surface); border-radius: var(--r); padding: 22px; min-width: 0; box-shadow: 0 1px 0 rgb(34 19 63 / .04), 0 12px 32px -18px rgb(34 19 63 / .28); }
+.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px 16px; margin-bottom: 18px; }
+.card h2 { font-family: var(--f-display); font-weight: 700; font-size: 21px; letter-spacing: -0.02em; margin: 0; line-height: 1.1; }
+.card .sub { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.stackcol { display: grid; gap: 18px; min-width: 0; }
+
+/* hero card */
+.hero {
+  background: radial-gradient(700px 300px at 90% -20%, rgb(196 176 255 / .2), transparent 70%), radial-gradient(500px 260px at 0% 120%, rgb(255 79 139 / .13), transparent 70%), var(--hero);
+  color: var(--hero-ink); border-radius: 24px; padding: 26px 26px 22px;
+}
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.kpi { padding: 4px 16px 6px 0; display: grid; gap: 6px; align-content: start; }
+.kpi + .kpi { padding-left: 16px; border-left: 1px solid rgb(255 255 255 / .12); }
+.kpi .l { font-size: 12px; color: var(--hero-muted); font-weight: 600; }
+.kpi .v { font-family: var(--f-display); font-weight: 700; font-size: clamp(30px, 3.6vw, 46px); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.kpi .v small { font-family: var(--f-mono); font-weight: 500; font-size: 12px; color: var(--hero-muted); letter-spacing: 0; margin-left: 3px; }
+.kpi .s { font-size: 12px; color: var(--hero-muted); }
+.meter { height: 4px; background: rgb(255 255 255 / .12); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+.meter span { display: block; height: 100%; border-radius: 99px; background: var(--lilac); transition: width .5s; }
+.reel { margin-top: 24px; }
+.reel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.reel-head h2 { font-family: var(--f-display); font-weight: 700; font-size: 15px; margin: 0; }
+.reel-head span { font-family: var(--f-mono); font-size: 11px; color: var(--hero-muted); }
+.strip {
+  --hole: rgb(255 255 255 / .16);
+  background:
+    repeating-linear-gradient(90deg, var(--hole) 0 6px, transparent 6px 14px) top 5px left 0 / 100% 5px no-repeat,
+    repeating-linear-gradient(90deg, var(--hole) 0 6px, transparent 6px 14px) bottom 5px left 0 / 100% 5px no-repeat,
+    #140a28;
+  border-radius: 10px; padding: 16px 10px;
+}
+.frames { display: flex; gap: 3px; height: 50px; }
+.frame { flex: 1 1 0; min-width: 0; border-radius: 3px; background: var(--fc); cursor: pointer; opacity: .92; transition: transform .15s, opacity .15s; border: 0; padding: 0; }
+.frame:hover, .frame:focus-visible { transform: scaleY(1.12); opacity: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.legend span { font-size: 12px; font-weight: 600; color: var(--hero-muted); display: inline-flex; gap: 7px; align-items: center; }
+.legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+.legend b { font-family: var(--f-mono); font-weight: 500; color: var(--hero-ink); }
+
+/* week phones */
+.weekwrap { overflow-x: auto; margin: 0 -4px; padding: 4px 4px 8px; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(112px, 1fr)); gap: 12px; min-width: 820px; }
+.phone { aspect-ratio: 9 / 16; max-width: 100%; border-radius: 16px; padding: 12px; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; background: var(--surface-2); border: 1px dashed var(--line); text-align: left; color: inherit; overflow: hidden; position: relative; }
+.phone .when { font-family: var(--f-mono); font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; position: relative; z-index: 1; }
+.phone .when b { font-size: 13px; color: var(--ink); }
+.phone .ttl { font-family: var(--f-display); font-weight: 700; font-size: 15px; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; align-self: end; overflow-wrap: anywhere; position: relative; z-index: 1; }
+.phone .free { color: var(--muted); font-size: 12px; align-self: center; text-align: center; }
+.phone.full { background: linear-gradient(170deg, var(--hero-2), var(--hero)); color: var(--hero-ink); border: 0; cursor: pointer; }
+.phone.full .bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+.phone.full::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(20 10 40 / .55), transparent 35%, rgb(20 10 40 / .85)); }
+.phone.full .when { color: var(--hero-muted); }
+.phone.full .when b { color: var(--hero-ink); }
+.phone.full .tag { font-size: 11px; font-weight: 700; border-radius: 99px; padding: 3px 9px; justify-self: start; background: var(--stbg); color: var(--stc); position: relative; z-index: 1; }
+.phone.today { outline: 2px solid var(--spark); outline-offset: 2px; }
+
+/* calendar */
+.cal-nav { display: flex; gap: 6px; align-items: center; }
+.cal-nav span { font-family: var(--f-display); font-weight: 700; min-width: 150px; text-align: center; text-transform: capitalize; font-size: 15px; }
+.iconbtn { font: 700 16px var(--f-body); width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.iconbtn:hover { background: var(--surface-2); }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal .wd { font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); text-align: center; }
+.day { aspect-ratio: 3 / 4; max-width: 100%; border-radius: 10px; background: var(--surface-2); padding: 6px; display: grid; grid-template-rows: auto 1fr; gap: 3px; position: relative; min-width: 0; overflow: hidden; }
+.day.out { opacity: .35; }
+.day .dn { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+.day.today { box-shadow: inset 0 0 0 2px var(--spark); }
+.day.today .dn { color: var(--spark); font-weight: 600; }
+.day.has { cursor: pointer; background: var(--stbg); }
+.day.has .dn { color: var(--stc); font-weight: 600; }
+.day .mini { font-size: 10px; line-height: 1.2; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; align-self: end; overflow-wrap: anywhere; }
+.day .ct { position: absolute; top: 5px; right: 6px; font-family: var(--f-mono); font-size: 10px; color: var(--st-skip); font-weight: 600; }
+
+/* scheduler */
+.sched { background: var(--hero); color: var(--hero-ink); }
+.sched .sub { color: var(--hero-muted); }
+.sched .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sched label { font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--hero-muted); display: block; margin-bottom: 5px; }
+.sched input { width: 100%; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .16); color: var(--hero-ink); color-scheme: dark; }
+.sched .go { margin-top: 14px; width: 100%; background: var(--lilac); color: var(--hero); border-color: var(--lilac); font-size: 14px; padding: 12px; }
+#status { font-size: 12px; color: var(--hero-muted); margin-top: 10px; min-height: 18px; }
+
+/* chart */
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--muted); font-family: var(--f-mono); font-size: 11px; }
+.tip { position: absolute; pointer-events: none; background: var(--hero); color: var(--hero-ink); font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, -120%); }
+
+/* controls */
+input, select, textarea { font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+input[type="date"], input[type="time"] { font-family: var(--f-mono); font-size: 13px; }
+.btn { font: 700 13px var(--f-body); border-radius: 11px; padding: 9px 15px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; display: inline-flex; gap: 7px; align-items: center; text-decoration: none; }
+.btn.ghost { background: transparent; color: var(--accent); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--accent); }
+.btn.ok { background: var(--st-ok); border-color: var(--st-ok); }
+.btn.no { background: transparent; color: var(--st-skip); border-color: var(--line); }
+.btn:disabled { opacity: .5; cursor: default; }
+.segs { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg { font: 600 12px var(--f-body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 7px 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.seg[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.seg b { font-family: var(--f-mono); font-weight: 500; opacity: .75; }
+.pill { font-size: 11px; font-weight: 700; border-radius: 99px; padding: 4px 10px; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* ---------- timeline ---------- */
+.tl-month { font-family: var(--f-display); font-weight: 700; font-size: 15px; text-transform: capitalize; color: var(--muted); margin: 10px 0 2px 118px; display: flex; gap: 10px; align-items: baseline; }
+.tl-month small { font-family: var(--f-mono); font-size: 11px; font-weight: 500; }
+.tl { display: grid; grid-template-columns: 90px 28px minmax(0, 1fr); align-items: stretch; }
+.tl .when { text-align: right; padding-top: 14px; display: grid; align-content: start; justify-items: end; gap: 0; }
+.tl .when .w { font-family: var(--f-mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.tl .when .d { font-family: var(--f-display); font-weight: 800; font-size: 30px; line-height: 1; letter-spacing: -0.03em; }
+.tl .when .m { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+.tl .when .h { font-family: var(--f-mono); font-size: 13px; font-weight: 600; color: var(--accent); margin-top: 6px; background: var(--surface); padding: 2px 8px; border-radius: 99px; }
+.tl .when .none { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+.tl .rail { position: relative; }
+.tl .rail::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--line); }
+.tl:first-of-type .rail::before { top: 22px; }
+.tl .rail i { position: absolute; left: 50%; top: 20px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--surface); border: 3px solid var(--stc); }
+.tl .tc { margin: 6px 0; }
+.tcard { background: var(--surface); border-radius: var(--r); padding: 14px; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; box-shadow: 0 1px 0 rgb(34 19 63 / .04), 0 10px 26px -18px rgb(34 19 63 / .3); }
+.cover { aspect-ratio: 9 / 16; max-width: 100%; border-radius: 12px; overflow: hidden; position: relative; background: linear-gradient(165deg, hsl(var(--h) 55% 34%), var(--hero)); color: var(--hero-ink); display: grid; align-content: end; padding: 9px; cursor: pointer; border: 0; text-align: left; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover .ph { font-family: var(--f-display); font-weight: 700; font-size: 12px; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow-wrap: anywhere; position: relative; }
+.cover .lbl { position: absolute; top: 8px; left: 8px; font-family: var(--f-mono); font-size: 9px; text-transform: uppercase; letter-spacing: .1em; color: var(--hero-muted); }
+.cover .play { position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgb(255 255 255 / .9); display: grid; place-items: center; }
+.cover .play::after { content: ""; border: 6px solid transparent; border-left: 9px solid var(--hero); border-right: 0; margin-left: 3px; }
+.tbody { min-width: 0; display: grid; gap: 8px; align-content: start; }
+.tbody h3 { font-family: var(--f-display); font-weight: 700; font-size: 18px; line-height: 1.15; letter-spacing: -0.015em; margin: 0; overflow-wrap: anywhere; }
+.tmeta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12px; color: var(--muted); }
+.cap { font-size: 14px; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+.cap.short { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cap.missing { color: var(--muted); font-style: italic; }
+.more { all: unset; cursor: pointer; color: var(--accent); font-weight: 700; font-size: 13px; justify-self: start; }
+.more:focus-visible { outline: 2px solid var(--spark); }
+.tactions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.igline { font-size: 12px; color: var(--muted); }
+.igline a { color: var(--accent); font-weight: 700; text-decoration: none; }
+.warn { font-size: 12px; font-weight: 600; color: var(--st-rev); background: var(--st-rev-bg); border-radius: 8px; padding: 6px 10px; justify-self: start; }
+.warn.low { color: var(--st-skip); background: var(--st-skip-bg); }
+.approval { font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.approval.wait { color: var(--st-rev); }
+.approval.done { color: var(--st-ok); }
+
+/* approval grid */
+.agrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 16px; }
+.agrid .tcard { height: 100%; }
+.empty { color: var(--muted); padding: 36px 16px; text-align: center; background: var(--surface); border-radius: var(--r); }
+
+/* reminder */
+.reminder { max-width: 1180px; margin: 0 auto 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; background: var(--spark); color: #fff; border-radius: var(--r); padding: 16px 18px; box-shadow: 0 12px 30px -16px rgb(255 79 139 / .6); }
+.rm-icon { font-size: 26px; line-height: 1; }
+.rm-body { flex: 1 1 260px; min-width: 0; display: grid; gap: 2px; }
+.rm-body b { font-family: var(--f-display); font-weight: 700; font-size: 17px; }
+.rm-body span { font-size: 13px; opacity: .95; }
+.rm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn.light { color: #fff; border-color: rgb(255 255 255 / .6); }
+.btn.light-solid { background: #fff; color: var(--spark); border-color: #fff; }
+
+/* comments */
+.cfilters { align-items: end; }
+.cfilters .field input, .cfilters .field select { min-width: 150px; }
+.clist { display: grid; gap: 0; margin-top: 16px; }
+.cm { display: grid; grid-template-columns: 64px 72px minmax(0, 1fr) auto; gap: 16px; padding: 14px 4px; border-bottom: 1px solid var(--grid); align-items: start; }
+.ccover { position: relative; width: 72px; aspect-ratio: 3 / 4; max-width: 100%; border-radius: 10px; overflow: hidden; background: linear-gradient(165deg, var(--hero-2), var(--hero)); color: var(--hero-ink); display: grid; place-items: end start; padding: 6px; font-size: 9px; font-weight: 700; line-height: 1.15; }
+.ccover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.cm .cmeta { font-size: 12px; color: var(--muted); min-height: 0; }
+.cmine { background: var(--surface-2); border-left: 3px solid var(--accent); border-radius: 8px; padding: 8px 10px; font-size: 14px; display: grid; gap: 2px; }
+.cmine span { font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.cmine em { font-style: normal; font-size: 12px; color: var(--muted); }
+.cmine em.bad { color: var(--st-skip); }
+.creply { display: grid; gap: 6px; }
+.creply textarea { width: 100%; min-height: 70px; resize: vertical; }
+.creply .crow { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ccount { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+.cm .cdate { font-family: var(--f-mono); font-size: 12px; color: var(--muted); display: grid; gap: 2px; }
+.cm .cdate b { font-size: 15px; color: var(--ink); font-weight: 600; }
+.cm .cbody { min-width: 0; display: grid; gap: 6px; }
+.cm .cuser { font-weight: 700; font-size: 13px; }
+.cm .ctext { font-size: 15px; overflow-wrap: anywhere; }
+.cm .cvideo { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.cm .cvideo b { color: var(--accent); font-weight: 700; }
+.cm .cside { display: grid; gap: 8px; justify-items: end; }
+.cm .cbtns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: end; }
+.cm .btn { padding: 6px 10px; font-size: 12px; }
+.cm.done { opacity: .62; }
+.cm.done:hover { opacity: 1; }
+@media (max-width: 820px) { .cm { grid-template-columns: 56px minmax(0, 1fr); gap: 10px 12px; } .cm .cdate { grid-column: 1; grid-row: 2; } .cm .ccover { grid-column: 1; grid-row: 1; width: 56px; } .cm .cbody { grid-column: 2; grid-row: 1 / span 2; } .cm .cside { grid-column: 2; justify-items: start; } .cm .cbtns { justify-content: start; } }
+
+/* table */
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.toolbar .search { flex: 1 1 260px; position: relative; }
+.toolbar .search input { width: 100%; padding-left: 36px; }
+.toolbar .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); stroke: var(--muted); }
+.count { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.tablewrap { overflow-x: auto; margin-top: 16px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 760px; }
+th { text-align: left; font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 500; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+td { padding: 12px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--surface-2); }
+tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+td.num { font-family: var(--f-mono); color: var(--muted); width: 48px; }
+td.title { font-weight: 700; max-width: 260px; }
+td.capc { color: var(--muted); max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+td.date { font-family: var(--f-mono); font-size: 12px; white-space: nowrap; }
+
+/* drawer */
+.scrim { position: fixed; inset: 0; background: rgb(20 10 40 / .5); z-index: 20; backdrop-filter: blur(2px); }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100%); z-index: 21; background: var(--surface); display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; box-shadow: -20px 0 60px -20px rgb(20 10 40 / .5); }
+.drawer .dh { background: var(--hero); color: var(--hero-ink); padding: calc(22px + env(safe-area-inset-top, 0px)) max(22px, env(safe-area-inset-right, 0px)) 20px 22px; display: grid; gap: 6px; }
+.drawer .dh .eyebrow { font-family: var(--f-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--lilac); }
+.drawer h3 { font-family: var(--f-display); font-weight: 700; font-size: 24px; line-height: 1.1; margin: 0; overflow-wrap: anywhere; }
+.drawer .dh a { color: var(--lilac); font-weight: 600; font-size: 13px; text-decoration: none; }
+.drawer .body { overflow-y: auto; display: grid; gap: 16px; align-content: start; min-height: 0; padding: 20px max(22px, env(safe-area-inset-right, 0px)) 20px 22px; }
+.field { display: grid; gap: 6px; }
+.field label { font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.drawer textarea { width: 100%; min-height: 230px; resize: vertical; line-height: 1.55; }
+.drawer .field input, .drawer .field select { width: 100%; }
+.drawer .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.drawer .meta { color: var(--muted); font-size: 12px; font-family: var(--f-mono); margin: 0; }
+.drawer .hint { font-size: 12px; color: var(--muted); margin: -8px 0 0; }
+.drawer .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px max(22px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) 22px; border-top: 1px solid var(--line); }
+#d-saved { font-size: 13px; color: var(--muted); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 0; }
+  .kpi, .kpi + .kpi { border-left: 0; padding-left: 0; }
+  .kpi:nth-child(even) { padding-left: 16px; border-left: 1px solid rgb(255 255 255 / .12); }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 820px) {
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 11; background: var(--hero); }
+  .side { position: sticky; top: env(safe-area-inset-top, 0px); bottom: auto; width: auto; grid-template-rows: auto; grid-template-columns: auto 1fr; align-items: center; gap: 12px;
+    padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); }
+  .brand .eyebrow, .side-foot { display: none; }
+  .brand b { font-size: 18px; margin: 0; }
+  .nav { grid-auto-flow: column; overflow-x: auto; justify-content: start; }
+  .nav button { grid-template-columns: 18px auto auto; padding: 8px 10px; gap: 6px; white-space: nowrap; font-size: 13px; }
+  .nav svg { width: 18px; height: 18px; }
+  .main { margin-left: 0; padding: 20px max(16px, env(safe-area-inset-right, 0px)) calc(60px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  .tl { grid-template-columns: 62px 22px minmax(0, 1fr); }
+  .tl .when .d { font-size: 24px; }
+  .tl-month { margin-left: 84px; }
+  .tcard { grid-template-columns: 78px minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .day .mini { display: none; }
+  .day { aspect-ratio: 1; }
+}
+@media (max-width: 520px) { .card { padding: 18px; } .hero { padding: 20px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<nav class="side" aria-label="Abas">
+  <div class="brand"><div class="eyebrow">Instagram → TikTok</div><b>Fila do <em>TikTok</em></b></div>
+  <div class="nav" id="nav">
+    <button type="button" data-go="visao"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>Visão geral</span><span></span></button>
+    <button type="button" data-go="linha"><svg viewBox="0 0 24 24"><path d="M6 3v18"/><circle cx="6" cy="7" r="2.2"/><circle cx="6" cy="17" r="2.2"/><path d="M11 7h10M11 17h10"/></svg><span>Linha do tempo</span><span class="badge" id="b-linha"></span></button>
+    <button type="button" data-go="aprovar"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg><span>Aprovação</span><span class="badge hot" id="b-aprovar"></span></button>
+    <button type="button" data-go="fila"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Todos os vídeos</span><span class="badge" id="b-fila"></span></button>
+    <button type="button" data-go="comentarios"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Comentários</span><span class="badge hot" id="b-com"></span></button>
+  </div>
+  <div class="side-foot">
+    <div class="live" id="live"><i></i> Carregando…</div>
+    <p>Pasta do Drive: Vídeos postados NOVOS</p>
+    <p><a href="https://claude.ai/artifact/Ea3vgZKXUFA3qJgJrV5RXR" target="_blank" rel="noopener" style="color:var(--lilac)">Abrir a Fila original no Claude ↗</a></p>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="reminder" id="reminder" role="status" hidden>
+    <div class="rm-icon" aria-hidden="true">⏰</div>
+    <div class="rm-body"><b id="rm-title"></b><span id="rm-text"></span></div>
+    <div class="rm-actions"><button class="btn ghost light" type="button" data-go="aprovar">Ir para Aprovação</button><button class="btn light-solid" type="button" id="rm-done">✓ Executado</button></div>
+  </div>
+  <!-- VISÃO GERAL -->
+  <section class="view" data-view="visao">
+    <div class="hero">
+      <div class="kpis" aria-label="Indicadores">
+        <div class="kpi"><span class="l">Vídeos na pasta</span><span class="v" id="k-post">–</span><span class="s" id="k-post-s"></span></div>
+        <div class="kpi"><span class="l">Com legenda</span><span class="v" id="k-cap">–</span><div class="meter"><span id="k-cap-m" style="width:0"></span></div></div>
+        <div class="kpi"><span class="l">Aprovados por você</span><span class="v" id="k-ok">–</span><div class="meter"><span id="k-ok-m" style="width:0"></span></div></div>
+        <div class="kpi"><span class="l">Agendados no TikTok</span><span class="v" id="k-sched">–</span><div class="meter"><span id="k-sched-m" style="width:0"></span></div></div>
+        <div class="kpi"><span class="l">Fila com data até</span><span class="v" id="k-end">–</span><span class="s" id="k-end-s"></span></div>
+      </div>
+      <div class="reel">
+        <div class="reel-head"><h2>Todos os vídeos, em ordem</h2><span>clique num quadro para abrir</span></div>
+        <div class="strip"><div class="frames" id="frames"></div></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+
+    <section class="card" aria-labelledby="h-week">
+      <div class="card-head"><div><h2 id="h-week">Esta semana no TikTok</h2><p class="sub">Um vídeo por dia, a partir de hoje.</p></div><button class="btn ghost" type="button" data-go="linha">Ver linha do tempo →</button></div>
+      <div class="weekwrap"><div class="week" id="week"></div></div>
+    </section>
+
+    <div class="grid2">
+      <section class="card" aria-labelledby="h-cal">
+        <div class="card-head">
+          <div><h2 id="h-cal">Calendário</h2><p class="sub">A cor mostra a situação do vídeo do dia.</p></div>
+          <div class="cal-nav"><button class="iconbtn" id="prev" type="button" aria-label="Mês anterior">‹</button><span id="month"></span><button class="iconbtn" id="nextm" type="button" aria-label="Próximo mês">›</button></div>
+        </div>
+        <div class="cal" id="cal"></div>
+      </section>
+      <div class="stackcol">
+        <section class="card sched" aria-labelledby="h-sched">
+          <div class="card-head"><div><h2 id="h-sched">Horário padrão</h2><p class="sub">Cada vídeo que você aprova ganha o próximo dia livre, neste horário. Mudar aqui vale só para os vídeos que ainda não foram agendados no TikTok.</p></div></div>
+          <div class="fields">
+            <div><label for="postTime">Postar todo dia às</label><input type="time" id="postTime" value="18:30"></div>
+            <div><label>Próximo dia livre</label><div id="nextFree" style="font-family:var(--f-mono);font-size:15px;padding:9px 0">—</div></div>
+          </div>
+          <button class="btn go" id="saveTime" type="button">Salvar horário</button>
+          <div id="status"></div>
+        </section>
+        <section class="card" aria-labelledby="h-rhythm">
+          <div class="card-head"><div><h2 id="h-rhythm">Vídeos por mês</h2><p class="sub">Quando cada vídeo entrou no Drive.</p></div></div>
+          <div class="chart" id="rhythm"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- LINHA DO TEMPO -->
+  <section class="view" data-view="linha" hidden>
+    <div class="vhead">
+      <div><h1>Linha do tempo</h1><p>Os vídeos em ordem de data e horário no TikTok. Os que ainda não têm dia ficam no fim.</p></div>
+    </div>
+    <div class="segs" id="tl-segs" role="group" aria-label="Filtrar linha do tempo"></div>
+    <div id="timeline"></div>
+  </section>
+
+  <!-- APROVAÇÃO -->
+  <section class="view" data-view="aprovar" hidden>
+    <div class="vhead">
+      <div><h1>Aprovação</h1><p>Nenhum vídeo vai pro TikTok sem passar por aqui. Leia a legenda, abra o vídeo se quiser e aprove ou tire da fila.</p></div>
+    </div>
+    <div class="agrid" id="approvals"></div>
+  </section>
+
+  <!-- TODOS -->
+  <section class="view" data-view="fila" hidden>
+    <div class="vhead"><div><h1>Todos os vídeos</h1><p>Clique num vídeo para editar legenda, situação ou dia.</p></div><span class="count" id="shown"></span></div>
+    <div class="card">
+      <div class="toolbar">
+        <div class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="search" placeholder="Buscar por nome ou trecho da legenda" aria-label="Buscar">
+        </div>
+        <div class="segs" id="segs" role="group" aria-label="Filtrar por situação"></div>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>#</th><th>Vídeo</th><th>Legenda</th><th>Situação</th><th>Dia no TikTok</th></tr></thead>
+          <tbody id="tbody"><tr><td colspan="5" class="empty">Carregando os vídeos…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMENTÁRIOS -->
+  <section class="view" data-view="comentarios" hidden>
+    <div class="vhead"><div><h1>Comentários</h1><p>Os comentários dos seus vídeos no TikTok. Responda por aqui e a resposta vai para o TikTok em até 1 hora, ou marque os que você já respondeu direto no TikTok.</p></div><span class="count" id="c-shown"></span></div>
+    <div class="card">
+      <div class="toolbar cfilters">
+        <div class="field"><label for="c-from">De</label><input type="date" id="c-from"></div>
+        <div class="field"><label for="c-to">Até</label><input type="date" id="c-to"></div>
+        <div class="field"><label for="c-video">Vídeo</label><select id="c-video"><option value="">Todos os vídeos</option></select></div>
+        <div class="segs" id="c-segs" role="group" aria-label="Filtrar por resposta"></div>
+        <button class="btn ghost" type="button" id="c-clear">Limpar filtros</button>
+      </div>
+      <div class="clist" id="clist"><div class="empty">Carregando os comentários…</div></div>
+      <p class="sub" id="c-sync"></p>
+    </div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-labelledby="d-title" role="dialog">
+  <div class="dh">
+    <div class="eyebrow" id="d-num"></div>
+    <h3 id="d-title"></h3>
+    <a id="d-drive" target="_blank" rel="noopener">Abrir vídeo no Drive ↗</a>
+  </div>
+  <div class="body">
+    <div class="field"><label for="d-cap">Legenda</label><textarea id="d-cap" placeholder="Legenda ainda não encontrada no Instagram"></textarea></div>
+    <div class="field"><label for="d-ig">Post no Instagram</label><input id="d-ig" type="url" placeholder="https://www.instagram.com/p/…"></div>
+    <div class="row2">
+      <div class="field"><label for="d-st">Situação</label><select id="d-st"></select></div>
+      <div class="field"><label for="d-dt">Dia no TikTok</label><input id="d-dt" type="date"></div>
+    </div>
+    <div class="field"><label for="d-tm">Horário</label><input id="d-tm" type="time"></div>
+    <p class="hint">“Agendado” e “Publicado” só ficam disponíveis depois que você aprova o vídeo.</p>
+    <p class="meta" id="d-meta"></p>
+  </div>
+  <div class="foot">
+    <span id="d-saved"></span>
+    <span style="display:flex;gap:8px"><button class="btn ghost" id="d-close" type="button">Fechar</button><button class="btn" id="d-save" type="button">Salvar</button></span>
+  </div>
+</aside>
+
+<script src="ponte.js"></script>
+<script>
+const STATUSES = [
+  { k: "sem_legenda", label: "Sem legenda", c: "--st-none" },
+  { k: "revisar",     label: "Aguardando aprovação", c: "--st-rev" },
+  { k: "aprovado",    label: "Aprovado",    c: "--st-ok" },
+  { k: "agendado",    label: "Agendado",    c: "--st-sched" },
+  { k: "publicado",   label: "Publicado",   c: "--st-pub" },
+  { k: "pular",       label: "Não postar",  c: "--st-skip" },
+];
+const REEL = { sem_legenda: "#5b4d78", revisar: "#f0ad4e", aprovado: "#5fd394", agendado: "#7fa6ff", publicado: "#e9e2ff", pular: "#e2667c" };
+const ST = Object.fromEntries(STATUSES.map(s => [s.k, s]));
+const APPROVED = ["aprovado", "agendado", "publicado"];
+const PENDING = ["sem_legenda", "revisar"];
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+let docs = new Map(), filter = "todos", tlFilter = "todos", db = null, canWrite = true, openId = null;
+const expanded = new Set();
+let calMonth = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const iso = d => d.toLocaleDateString("en-CA");
+const todayIso = () => iso(new Date());
+const fmtDate = s => { if (!s) return ""; const [, m, d] = s.slice(0, 10).split("-"); return `${d}/${m}`; };
+const fmtFull = s => { if (!s) return ""; const [y, m, d] = s.slice(0, 10).split("-"); return `${d}/${m}/${y}`; };
+const wd = s => new Date(s + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+const st = d => ST[d.status] || ST.sem_legenda;
+const pill = s => `<span class="pill" style="color:var(${s.c});background:var(${s.c}-bg)">${s.label}</span>`;
+const ordered = () => [...docs.entries()].sort((a, b) => (a[1].order ?? 9999) - (b[1].order ?? 9999));
+const byDate = list => list.slice().sort((a, b) => {
+  const ka = a[1].postDate ? a[1].postDate + " " + (a[1].postTime || "") : "9999";
+  const kb = b[1].postDate ? b[1].postDate + " " + (b[1].postTime || "") : "9999";
+  return ka.localeCompare(kb) || (a[1].order ?? 0) - (b[1].order ?? 0);
+});
+const active = () => [...docs.values()].filter(d => d.status !== "pular");
+const cleanTitle = t => (t || "").replace(/^"|"\s*$/g, "").replace(/\.mp4$/i, "").trim();
+const hue = id => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 360; return 250 + (h % 70) - 35; };
+function addDays(s, n) { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return iso(d); }
+
+/* ---------- routing ---------- */
+const VIEWS = ["visao", "linha", "aprovar", "fila", "comentarios"];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "visao";
+  document.querySelectorAll("[data-view]").forEach(s => s.hidden = s.dataset.view !== v);
+  document.querySelectorAll("#nav [data-go]").forEach(b => { if (b.dataset.go === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+}
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+
+/* ---------- shared pieces ---------- */
+function cover(id, d, small) {
+  const img = d.coverUrl ? `<img src="${esc(d.coverUrl)}" alt="" loading="lazy">` : "";
+  return `<button type="button" class="cover" data-id="${id}" style="--h:${hue(id)}" aria-label="Abrir ${esc(cleanTitle(d.title))}">
+    ${img || `<span class="lbl">capa</span><span class="ph">${esc(cleanTitle(d.title))}</span>`}${img ? `<span class="play"></span>` : ""}</button>`;
+}
+function approvalLine(d) {
+  if (APPROVED.includes(d.status)) return `<span class="approval done">✓ Aprovado por você${d.approvedAt ? " em " + fmtFull(d.approvedAt) : ""}</span>`;
+  if (d.status === "pular") return "";
+  return `<span class="approval wait">● Aguardando sua aprovação</span>`;
+}
+function captionBlock(id, d, alwaysFull) {
+  const cap = (d.caption || "").trim();
+  if (!cap) return `<div class="cap missing">Legenda ainda não encontrada no Instagram.</div>`;
+  const open = alwaysFull || expanded.has(id);
+  const long = cap.length > 120 || cap.split("\n").length > 2;
+  return `<div class="cap${open ? "" : " short"}">${esc(cap)}</div>${long && !alwaysFull ? `<button class="more" type="button" data-more="${id}">${open ? "Mostrar menos" : "Ver legenda completa"}</button>` : ""}`;
+}
+function actions(id, d) {
+  let a = "";
+  if (PENDING.includes(d.status)) a += `<button class="btn ok" type="button" data-approve="${id}">✓ Aprovar</button><button class="btn no" type="button" data-reject="${id}">Não postar</button>`;
+  else if (d.status === "aprovado") a += `<button class="btn ghost" type="button" data-unapprove="${id}">Desfazer aprovação</button>`;
+  else if (d.status === "pular") a += `<button class="btn ghost" type="button" data-restore="${id}">Voltar pra fila</button>`;
+  a += `<button class="btn ghost" type="button" data-id="${id}">Editar</button>`;
+  if (d.driveUrl) a += `<a class="btn ghost" href="${esc(d.driveUrl)}" target="_blank" rel="noopener">Ver vídeo ↗</a>`;
+  return `<div class="tactions">${canWrite ? a : ""}</div>`;
+}
+function tcard(id, d, opts = {}) {
+  const s = st(d);
+  const meta = [pill(s), approvalLine(d), opts.showDate && d.postDate ? `<span>${wd(d.postDate)} ${fmtFull(d.postDate)}${d.postTime ? " · " + d.postTime : ""}</span>` : ""].filter(Boolean).join("");
+  const ig = d.igUrl ? `<div class="igline">No Instagram em ${fmtFull(d.igDate)} · <a href="${esc(d.igUrl)}" target="_blank" rel="noopener">ver post ↗</a></div>` : "";
+  const warn = d.caption && PENDING.includes(d.status) && (d.matchConf === "baixa" || d.matchConf === "media")
+    ? `<div class="warn${d.matchConf === "baixa" ? " low" : ""}">${d.matchConf === "baixa" ? "⚠ Não tenho certeza de que esta legenda é deste vídeo. Confira antes de aprovar." : "Confira se a legenda é deste vídeo."}</div>` : "";
+  return `<div class="tcard">${cover(id, d)}<div class="tbody"><h3>${esc(cleanTitle(d.title))}</h3><div class="tmeta">${meta}</div>${ig}${warn}${captionBlock(id, d, opts.full)}${actions(id, d)}</div></div>`;
+}
+
+/* ---------- overview ---------- */
+function renderKpis() {
+  const all = active(), n = all.length || 1;
+  const cap = all.filter(d => (d.caption || "").trim()).length;
+  const ok = all.filter(d => APPROVED.includes(d.status)).length;
+  const sch = all.filter(d => ["agendado", "publicado"].includes(d.status)).length;
+  $("k-post").textContent = docs.size;
+  $("k-post-s").textContent = docs.size - all.length ? `${docs.size - all.length} fora da fila` : "todos na fila";
+  $("k-cap").innerHTML = `${cap}<small>/${all.length}</small>`; $("k-cap-m").style.width = (cap / n * 100) + "%";
+  $("k-ok").innerHTML = `${ok}<small>/${all.length}</small>`; $("k-ok-m").style.width = (ok / n * 100) + "%";
+  $("k-sched").innerHTML = `${sch}<small>/${all.length}</small>`; $("k-sched-m").style.width = (sch / n * 100) + "%";
+  const dates = all.map(d => d.postDate).filter(Boolean).sort();
+  if (dates.length) { $("k-end").textContent = fmtDate(dates[dates.length - 1]); $("k-end-s").textContent = `${dates.length} dias com vídeo`; }
+  else { $("k-end").textContent = "—"; $("k-end-s").textContent = "Sem datas ainda"; }
+  const pend = all.filter(d => PENDING.includes(d.status)).length;
+  $("b-aprovar").textContent = pend || ""; $("b-aprovar").hidden = !pend;
+  $("b-linha").textContent = all.filter(d => d.postDate).length || "";
+  $("b-fila").textContent = docs.size;
+}
+function renderReel() {
+  const by = {}; STATUSES.forEach(s => by[s.k] = 0); docs.forEach(d => by[st(d).k]++);
+  $("frames").innerHTML = byDate(ordered()).map(([id, d]) => `<button type="button" class="frame" data-id="${id}" style="--fc:${REEL[st(d).k]}" title="${esc(cleanTitle(d.title))} · ${st(d).label}${d.postDate ? " · " + fmtDate(d.postDate) : ""}" aria-label="${esc(cleanTitle(d.title))}"></button>`).join("");
+  $("legend").innerHTML = STATUSES.filter(s => by[s.k]).map(s => `<span><i style="background:${REEL[s.k]}"></i>${s.label} <b>${by[s.k]}</b></span>`).join("");
+}
+function renderWeek() {
+  const t = todayIso(), byDay = {};
+  byDate(ordered()).forEach(([id, d]) => { if (d.postDate && d.status !== "pular" && !byDay[d.postDate]) byDay[d.postDate] = [id, d]; });
+  let h = "";
+  for (let i = 0; i < 7; i++) {
+    const k = addDays(t, i), e = byDay[k], label = i === 0 ? "hoje" : i === 1 ? "amanhã" : wd(k);
+    if (e) {
+      const [id, d] = e, s = st(d);
+      h += `<button type="button" class="phone full${i === 0 ? " today" : ""}" data-id="${id}" style="--stc:var(${s.c});--stbg:var(${s.c}-bg)">
+        ${d.coverUrl ? `<img class="bgimg" src="${esc(d.coverUrl)}" alt="">` : ""}
+        <span class="when"><span>${label}</span><b>${fmtDate(k)}</b></span>
+        <span class="ttl">${esc(cleanTitle(d.title))}</span>
+        <span class="tag">${APPROVED.includes(d.status) ? s.label : "Falta aprovar"}${d.postTime ? " · " + d.postTime : ""}</span></button>`;
+    } else h += `<div class="phone${i === 0 ? " today" : ""}"><span class="when"><span>${label}</span><b>${fmtDate(k)}</b></span><span class="free">Livre</span><span></span></div>`;
+  }
+  $("week").innerHTML = h;
+}
+function renderCal() {
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  $("month").textContent = calMonth.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  const byDay = {};
+  byDate(ordered()).forEach(([id, d]) => { if (d.postDate && d.status !== "pular") (byDay[d.postDate] ||= []).push([id, d]); });
+  const first = new Date(y, m, 1), start = new Date(first); start.setDate(1 - first.getDay());
+  const t = todayIso(), weeks = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+  let h = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"].map(w => `<div class="wd">${w}</div>`).join("");
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const k = iso(d), list = byDay[k] || [], s = list.length ? st(list[0][1]) : null;
+    h += `<div class="day${d.getMonth() !== m ? " out" : ""}${k === t ? " today" : ""}${list.length ? " has" : ""}" ${list.length ? `tabindex="0" data-id="${list[0][0]}" title="${esc(list.map(([, v]) => cleanTitle(v.title)).join(" · "))}" style="--stc:var(${s.c});--stbg:var(${s.c}-bg)"` : ""}>
+      <span class="dn">${d.getDate()}</span>${list.length > 1 ? `<span class="ct">${list.length}×</span>` : ""}${list.length ? `<span class="mini">${esc(cleanTitle(list[0][1].title))}</span>` : ""}</div>`;
+  }
+  $("cal").innerHTML = h;
+}
+function renderRhythm() {
+  const counts = {};
+  active().forEach(d => { if (d.createdAt) { const k = d.createdAt.slice(0, 7); counts[k] = (counts[k] || 0) + 1; } });
+  const keys = Object.keys(counts).sort();
+  if (!keys.length) { $("rhythm").innerHTML = `<p class="sub">Sem dados ainda.</p>`; return; }
+  const months = []; let [y, m] = keys[0].split("-").map(Number); const [ly, lm] = keys[keys.length - 1].split("-").map(Number);
+  while (y < ly || (y === ly && m <= lm)) { months.push(`${y}-${String(m).padStart(2, "0")}`); m++; if (m > 12) { m = 1; y++; } }
+  const W = 420, H = 190, pl = 26, pr = 6, pt = 20, pb = 24;
+  const max = Math.max(...months.map(k => counts[k] || 0)), top = Math.max(5, Math.ceil(max / 5) * 5);
+  const sy = v => pt + (H - pt - pb) * (1 - v / top);
+  const bw = (W - pl - pr) / months.length, w = Math.min(34, bw * 0.62);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vídeos por mês">`;
+  for (let v = 0; v <= top; v += top / 5) s += `<line x1="${pl}" x2="${W - pr}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${pl - 6}" y="${sy(v) + 4}" text-anchor="end">${v}</text>`;
+  months.forEach((k, i) => {
+    const v = counts[k] || 0, x = pl + bw * i + (bw - w) / 2, y0 = sy(0), y1 = sy(v), r = Math.min(4, y0 - y1), label = MESES[+k.slice(5) - 1];
+    if (v) s += `<path d="M${x},${y0} V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x + w - r} Q${x + w},${y1} ${x + w},${y1 + r} V${y0} Z" fill="${v === max ? "var(--accent)" : "var(--lilac)"}"/>`;
+    if (v === max) s += `<text x="${x + w / 2}" y="${y1 - 6}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${v}</text>`;
+    s += `<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle">${label}</text>`;
+    s += `<rect class="hit" x="${pl + bw * i}" y="${pt}" width="${bw}" height="${H - pt - pb}" fill="transparent" data-tip="${label}/${k.slice(2, 4)}: ${v} vídeo${v === 1 ? "" : "s"}" data-x="${x + w / 2}" data-y="${y1}"/>`;
+  });
+  $("rhythm").innerHTML = s + `</svg><div class="tip" id="tip" hidden></div>`;
+  const svg = $("rhythm").querySelector("svg"), tip = $("tip");
+  svg.addEventListener("pointermove", e => {
+    const r = e.target.closest(".hit"); if (!r) { tip.hidden = true; return; }
+    const k = svg.getBoundingClientRect().width / W;
+    tip.textContent = r.dataset.tip; tip.hidden = false; tip.style.left = (+r.dataset.x * k) + "px"; tip.style.top = (+r.dataset.y * k) + "px";
+  });
+  svg.addEventListener("pointerleave", () => tip.hidden = true);
+}
+
+/* ---------- timeline ---------- */
+const TL_FILTERS = [
+  { k: "todos", label: "Todos", f: d => d.status !== "pular" },
+  { k: "aguardando", label: "Aguardando aprovação", f: d => PENDING.includes(d.status) },
+  { k: "aprovados", label: "Aprovados", f: d => d.status === "aprovado" },
+  { k: "agendados", label: "Agendados", f: d => d.status === "agendado" },
+  { k: "publicados", label: "Publicados", f: d => d.status === "publicado" },
+  { k: "semdata", label: "Sem data", f: d => d.status !== "pular" && !d.postDate },
+];
+function renderTimeline() {
+  $("tl-segs").innerHTML = TL_FILTERS.map(f => `<button type="button" class="seg" data-tl="${f.k}" aria-pressed="${tlFilter === f.k}">${f.label} <b>${[...docs.values()].filter(f.f).length}</b></button>`).join("");
+  const fn = TL_FILTERS.find(f => f.k === tlFilter).f;
+  const list = byDate(ordered().filter(([, d]) => fn(d)));
+  if (!list.length) { $("timeline").innerHTML = `<div class="empty">Nenhum vídeo aqui ainda.</div>`; return; }
+  let h = "", lastMonth = null;
+  const counts = {};
+  list.forEach(([, d]) => { const k = d.postDate ? d.postDate.slice(0, 7) : "sem"; counts[k] = (counts[k] || 0) + 1; });
+  list.forEach(([id, d]) => {
+    const mk = d.postDate ? d.postDate.slice(0, 7) : "sem";
+    if (mk !== lastMonth) {
+      const name = mk === "sem" ? "Sem data definida" : new Date(mk + "-15T12:00:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      h += `<div class="tl-month">${name} <small>${counts[mk]} vídeo${counts[mk] === 1 ? "" : "s"}</small></div>`;
+      lastMonth = mk;
+    }
+    const s = st(d);
+    const when = d.postDate
+      ? `<span class="w">${wd(d.postDate)}</span><span class="d">${d.postDate.slice(8, 10)}</span><span class="m">${MESES[+d.postDate.slice(5, 7) - 1]}</span>${d.postTime ? `<span class="h">${d.postTime}</span>` : ""}`
+      : `<span class="none">sem data</span>`;
+    h += `<article class="tl" style="--stc:var(${s.c})"><div class="when">${when}</div><div class="rail"><i></i></div><div class="tc">${tcard(id, d)}</div></article>`;
+  });
+  $("timeline").innerHTML = h;
+}
+
+/* ---------- approvals ---------- */
+function renderApprovals() {
+  const list = byDate(ordered().filter(([, d]) => PENDING.includes(d.status)));
+  list.sort((a, b) => (!!(b[1].caption || "").trim()) - (!!(a[1].caption || "").trim()));
+  $("approvals").innerHTML = list.length ? list.map(([id, d]) => tcard(id, d, { showDate: true, full: true })).join("")
+    : `<div class="empty">Tudo aprovado. Nada esperando por você.</div>`;
+}
+
+/* ---------- table ---------- */
+function renderSegs() {
+  const by = {}; STATUSES.forEach(s => by[s.k] = 0); docs.forEach(d => by[st(d).k]++);
+  $("segs").innerHTML = `<button type="button" class="seg" data-f="todos" aria-pressed="${filter === "todos"}">Todos <b>${docs.size}</b></button>` +
+    STATUSES.filter(s => by[s.k] || filter === s.k).map(s => `<button type="button" class="seg" data-f="${s.k}" aria-pressed="${filter === s.k}">${s.label} <b>${by[s.k]}</b></button>`).join("");
+}
+function renderTable() {
+  const q = $("search").value.trim().toLowerCase();
+  const rows = byDate(ordered()).map(([id, d], i) => [id, d, i]).filter(([, d]) =>
+    (filter === "todos" || st(d).k === filter) && (!q || ((d.title || "") + " " + (d.caption || "")).toLowerCase().includes(q)));
+  $("shown").textContent = `${rows.length} de ${docs.size}`;
+  $("tbody").innerHTML = !docs.size ? `<tr><td colspan="5" class="empty">Nenhum vídeo ainda.</td></tr>`
+    : !rows.length ? `<tr><td colspan="5" class="empty">Nenhum vídeo com esse filtro.</td></tr>`
+    : rows.map(([id, d, i]) => `<tr tabindex="0" data-id="${id}"><td class="num">${String(i + 1).padStart(2, "0")}</td><td class="title">${esc(cleanTitle(d.title))}</td>
+        <td class="capc">${d.caption ? esc(d.caption.slice(0, 140)) : "—"}</td><td>${pill(st(d))}</td>
+        <td class="date">${d.postDate ? wd(d.postDate) + " " + fmtFull(d.postDate) + (d.postTime ? " · " + d.postTime : "") : "—"}</td></tr>`).join("");
+}
+
+/* ---------- reminder ---------- */
+let reminderCfg = null;
+function queueEnd() {
+  const t = todayIso();
+  const dates = [...docs.values()].filter(d => ["aprovado", "agendado"].includes(d.status) && d.postDate && d.postDate >= t).map(d => d.postDate).sort();
+  return dates.length ? dates[dates.length - 1] : null;
+}
+function renderReminder() {
+  const end = queueEnd(), t = todayIso();
+  const days = end ? Math.round((new Date(end + "T12:00:00") - new Date(t + "T12:00:00")) / 864e5) : 0;
+  const key = end || "vazio";
+  const show = docs.size && days <= 10 && !(reminderCfg && reminderCfg.doneFor === key);
+  $("reminder").hidden = !show;
+  if (!show) return;
+  const pend = active().filter(d => PENDING.includes(d.status)).length;
+  $("rm-title").textContent = end ? (days <= 0 ? "Os vídeos programados acabam hoje" : `Os vídeos programados acabam em ${days} dia${days === 1 ? "" : "s"}`) : "Não há vídeos programados no TikTok";
+  $("rm-text").textContent = (end ? `O último sai em ${wd(end)} ${fmtFull(end)}. ` : "") + (pend ? `Há ${pend} vídeo${pend === 1 ? "" : "s"} esperando a sua aprovação.` : "A fila de aprovação está vazia: coloque novos vídeos na pasta do Drive.");
+}
+$("rm-done").addEventListener("click", async () => {
+  if (!db) return;
+  const key = queueEnd() || "vazio";
+  $("reminder").hidden = true;
+  try { await db.doc("config/lembrete").set({ doneFor: key, doneAt: new Date().toISOString() }); } catch { $("reminder").hidden = false; }
+});
+
+/* ---------- comments ---------- */
+const CST = {
+  pendente: { label: "Sem resposta", c: "--st-rev" },
+  na_fila: { label: "Resposta sendo enviada", c: "--st-none" },
+  respondido_virtual: { label: "Respondido virtualmente", c: "--st-sched" },
+  respondido_tiktok: { label: "Respondido no TikTok", c: "--st-ok" },
+  erro: { label: "Não foi enviado", c: "--st-skip" },
+};
+const REPLY_MAX = 150;
+let comments = new Map(), cFilter = "todos", ttVideos = new Map();
+const openReply = new Set(), drafts = {};
+function coverFor(c) {
+  for (const v of ttVideos.values()) if (v.title === c.videoTitle || (c.videoCaption && v.captionStart && c.videoCaption.startsWith(v.captionStart))) return v.coverUrl;
+  for (const v of docs.values()) if (v.title === c.videoTitle && v.coverUrl) return v.coverUrl;
+  return "";
+}
+function renderComments() {
+  const all = [...comments.entries()];
+  const pend = all.filter(([, c]) => ["pendente", "erro"].includes(c.status || "pendente")).length;
+  $("b-com").textContent = pend || ""; $("b-com").hidden = !pend;
+  const vids = [...new Set(all.map(([, c]) => c.videoTitle).filter(Boolean))].sort();
+  const sel = $("c-video"), cur = sel.value;
+  sel.innerHTML = `<option value="">Todos os vídeos</option>` + vids.map(v => `<option${v === cur ? " selected" : ""}>${esc(v)}</option>`).join("");
+  const segs = [["todos", "Todos", all.length]].concat(Object.entries(CST).map(([k, s]) => [k, s.label, all.filter(([, c]) => (c.status || "pendente") === k).length]));
+  $("c-segs").innerHTML = segs.map(([k, l, n]) => `<button type="button" class="seg" data-cf="${k}" aria-pressed="${cFilter === k}">${l} <b>${n}</b></button>`).join("");
+  const from = $("c-from").value, to = $("c-to").value, vid = sel.value;
+  const list = all.filter(([, c]) => (cFilter === "todos" || (c.status || "pendente") === cFilter) && (!from || c.date >= from) && (!to || c.date <= to) && (!vid || c.videoTitle === vid))
+    .sort((a, b) => (b[1].date || "").localeCompare(a[1].date || "") || (a[1].user || "").localeCompare(b[1].user || ""));
+  $("c-shown").textContent = `${list.length} de ${all.length}`;
+  if (!all.length) { $("clist").innerHTML = `<div class="empty">Nenhum comentário ainda. A rotina diária traz os comentários novos do TikTok.</div>`; return; }
+  if (!list.length) { $("clist").innerHTML = `<div class="empty">Nenhum comentário com esses filtros.</div>`; return; }
+  // keep typed drafts across live re-renders
+  document.querySelectorAll("[data-draft]").forEach(t => { drafts[t.dataset.draft] = t.value; });
+  const focusedDraft = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.draft : null;
+  $("clist").innerHTML = list.map(([id, c]) => {
+    const st0 = c.status || "pendente", s = CST[st0] || CST.pendente, done = st0 === "respondido_tiktok" || st0 === "respondido_virtual";
+    const eid = esc(id), cover = coverFor(c);
+    let btns = "";
+    if (canWrite) {
+      if (st0 === "pendente" || st0 === "erro") btns = `<button class="btn" type="button" data-copen="${eid}">↩ Responder</button><button class="btn ghost" type="button" data-cset="${eid}" data-v="respondido_tiktok">Já respondi no TikTok</button>`;
+      else if (st0 === "na_fila") btns = `<button class="btn ghost" type="button" data-cset="${eid}" data-v="pendente">Cancelar envio</button>`;
+      else btns = `<button class="btn ghost" type="button" data-cset="${eid}" data-v="pendente">Desfazer</button>`;
+    }
+    const mine = c.replyText ? `<div class="cmine"><span>Sua resposta</span>${esc(c.replyText)}${st0 === "na_fila" ? `<em>Vai aparecer no TikTok em até 1 hora.</em>` : ""}${st0 === "erro" && c.replyError ? `<em class="bad">${esc(c.replyError)}</em>` : ""}</div>` : "";
+    const box = openReply.has(id) && canWrite ? `<div class="creply"><textarea data-draft="${eid}" maxlength="${REPLY_MAX}" placeholder="Escreva sua resposta para @${esc(c.user)}">${esc(drafts[id] ?? (st0 === "erro" ? c.replyText || "" : ""))}</textarea>
+      <div class="crow"><span class="ccount" data-count="${eid}">${(drafts[id] || "").length}/${REPLY_MAX}</span><span class="cbtns"><button class="btn ghost" type="button" data-cclose="${eid}">Cancelar</button><button class="btn" type="button" data-csend="${eid}">Enviar resposta</button></span></div></div>` : "";
+    return `<article class="cm${done ? " done" : ""}">
+      <div class="cdate"><b>${c.date ? fmtDate(c.date) : "—"}</b><span>${c.date ? wd(c.date) + (c.approx ? " · aprox." : "") : ""}</span></div>
+      <div class="ccover" title="${esc(c.videoTitle || "")}">${cover ? `<img src="${esc(cover)}" alt="Capa do vídeo ${esc(c.videoTitle || "")}" loading="lazy">` : `<span>${esc((c.videoTitle || "vídeo").slice(0, 40))}</span>`}</div>
+      <div class="cbody"><div class="cvideo">no vídeo <b>${esc(c.videoTitle || "—")}</b></div><span class="cuser">@${esc(c.user)}</span><div class="ctext">${esc(c.text)}</div>
+        <div class="cmeta">${c.likes ? `♥ ${c.likes}` : ""}${c.replies ? `${c.likes ? " · " : ""}${c.replies} resposta${c.replies > 1 ? "s" : ""} de outras pessoas` : ""}</div>${mine}${box}</div>
+      <div class="cside"><span class="pill" style="color:var(${s.c});background:var(${s.c}-bg)">${s.label}</span><div class="cbtns">${btns}</div></div>
+    </article>`;
+  }).join("");
+  if (focusedDraft) { const t = document.querySelector(`[data-draft="${CSS.escape(focusedDraft)}"]`); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
+  const last = all.map(([, c]) => c.capturedAt).filter(Boolean).sort().pop();
+  $("c-sync").textContent = last ? `Atualizado do TikTok em ${fmtFull(last)}. Datas marcadas "aprox." vêm de "há X semanas/meses" no TikTok.` : "";
+}
+["c-from", "c-to", "c-video"].forEach(id => $(id).addEventListener("change", renderComments));
+$("clist").addEventListener("input", e => { const t = e.target; if (!t.dataset || !t.dataset.draft) return; drafts[t.dataset.draft] = t.value; const n = document.querySelector(`[data-count="${CSS.escape(t.dataset.draft)}"]`); if (n) n.textContent = `${t.value.length}/${REPLY_MAX}`; });
+$("c-clear").addEventListener("click", () => { $("c-from").value = ""; $("c-to").value = ""; $("c-video").value = ""; cFilter = "todos"; renderComments(); });
+
+function render() {
+  renderKpis(); renderReel(); renderWeek(); renderCal(); renderRhythm();
+  renderTimeline(); renderApprovals(); renderSegs(); renderTable(); renderNextFree(); renderReminder();
+  if (openId && docs.has(openId)) refreshDrawerMeta();
+}
+
+/* ---------- writes ---------- */
+async function patchDoc(id, patch) {
+  if (!db) return false;
+  try { await db.doc("videos/" + id).update(patch); return true; }
+  catch (e) { if (e?.code === "invalid_argument") { canWrite = false; render(); } return false; }
+}
+let defaultTime = "18:30";
+// next free day: one video per day, after the last day already taken by an approved/scheduled video
+function nextFreeDate(exceptId) {
+  const t = todayIso();
+  const taken = [...docs.entries()].filter(([id, d]) => id !== exceptId && APPROVED.includes(d.status) && d.postDate && d.postDate >= t).map(([, d]) => d.postDate).sort();
+  if (taken.length) return addDays(taken[taken.length - 1], 1);
+  const now = new Date(), [hh, mm] = defaultTime.split(":").map(Number);
+  const cutoff = new Date(); cutoff.setHours(hh, mm - 45, 0, 0); // TikTok needs time to schedule
+  return now < cutoff ? t : addDays(t, 1);
+}
+const approve = id => {
+  const d = docs.get(id) || {};
+  const keep = d.postDate && d.postDate >= todayIso() && ![...docs.entries()].some(([k, v]) => k !== id && APPROVED.includes(v.status) && v.postDate === d.postDate);
+  return patchDoc(id, { status: "aprovado", approvedAt: new Date().toISOString(), postDate: keep ? d.postDate : nextFreeDate(id), postTime: keep && d.postTime ? d.postTime : defaultTime });
+};
+const unschedule = { postDate: { __delete__: true }, postTime: { __delete__: true } };
+
+/* ---------- drawer ---------- */
+function fillStatusOptions(d) {
+  const ok = APPROVED.includes(d.status);
+  $("d-st").innerHTML = STATUSES.map(s => `<option value="${s.k}"${!ok && ["agendado", "publicado"].includes(s.k) ? " disabled" : ""}>${s.label}</option>`).join("");
+}
+function openDrawer(id) {
+  const d = docs.get(id); if (!d) return;
+  openId = id;
+  $("d-num").textContent = st(d).label;
+  $("d-title").textContent = cleanTitle(d.title) || "(sem nome)";
+  $("d-drive").href = d.driveUrl || "#";
+  fillStatusOptions(d);
+  $("d-cap").value = d.caption || ""; $("d-ig").value = d.igUrl || "";
+  $("d-st").value = st(d).k; $("d-dt").value = d.postDate || ""; $("d-tm").value = d.postTime || "";
+  [$("d-cap"), $("d-ig"), $("d-st"), $("d-dt"), $("d-tm"), $("d-save")].forEach(x => x.disabled = !canWrite);
+  $("d-saved").textContent = canWrite ? "" : "Só leitura";
+  refreshDrawerMeta();
+  $("scrim").hidden = false; $("drawer").hidden = false; $("d-cap").focus();
+}
+function refreshDrawerMeta() {
+  const d = docs.get(openId);
+  $("d-meta").textContent = [d.createdAt ? "No Drive desde " + fmtFull(d.createdAt) : "", d.sizeMB ? d.sizeMB + " MB" : ""].filter(Boolean).join(" · ");
+}
+function closeDrawer() { openId = null; $("scrim").hidden = true; $("drawer").hidden = true; }
+$("d-close").addEventListener("click", closeDrawer);
+$("scrim").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && openId) closeDrawer(); });
+$("d-save").addEventListener("click", async () => {
+  if (!openId) return;
+  const d = docs.get(openId), patch = {};
+  const cap = $("d-cap").value, ig = $("d-ig").value.trim(), s = $("d-st").value, dt = $("d-dt").value, tm = $("d-tm").value;
+  if (cap !== (d.caption || "")) patch.caption = cap;
+  if (ig !== (d.igUrl || "")) patch.igUrl = ig;
+  if (dt !== (d.postDate || "")) patch.postDate = dt;
+  if (tm !== (d.postTime || "")) patch.postTime = tm;
+  let ns = s; if (s === "sem_legenda" && cap.trim()) ns = "revisar";
+  if (ns !== st(d).k) {
+    patch.status = ns;
+    if (ns === "aprovado" && !APPROVED.includes(d.status)) { patch.approvedAt = new Date().toISOString(); if (!patch.postDate && !d.postDate) { patch.postDate = nextFreeDate(openId); patch.postTime = defaultTime; } }
+    if (PENDING.includes(ns) || ns === "pular") Object.assign(patch, unschedule);
+  }
+  if (!Object.keys(patch).length) { $("d-saved").textContent = "Nada mudou"; return; }
+  $("d-saved").textContent = "Salvando…";
+  $("d-saved").textContent = (await patchDoc(openId, patch)) ? "Salvo ✓" : "Não salvou. Tente de novo.";
+});
+
+/* ---------- clicks ---------- */
+document.addEventListener("click", async e => {
+  const t = e.target;
+  const go = t.closest("[data-go]"); if (go) { location.hash = go.dataset.go; return; }
+  const more = t.closest("[data-more]"); if (more) { const id = more.dataset.more; expanded.has(id) ? expanded.delete(id) : expanded.add(id); renderTimeline(); return; }
+  const ap = t.closest("[data-approve]"); if (ap) { ap.disabled = true; await approve(ap.dataset.approve); return; }
+  const rj = t.closest("[data-reject]"); if (rj) { rj.disabled = true; await patchDoc(rj.dataset.reject, { status: "pular", ...unschedule }); return; }
+  const un = t.closest("[data-unapprove]"); if (un) { un.disabled = true; const d = docs.get(un.dataset.unapprove); await patchDoc(un.dataset.unapprove, { status: (d.caption || "").trim() ? "revisar" : "sem_legenda", approvedAt: { __delete__: true }, ...unschedule }); return; }
+  const rs = t.closest("[data-restore]"); if (rs) { rs.disabled = true; const d = docs.get(rs.dataset.restore); await patchDoc(rs.dataset.restore, { status: (d.caption || "").trim() ? "revisar" : "sem_legenda" }); return; }
+  const tl = t.closest("[data-tl]"); if (tl) { tlFilter = tl.dataset.tl; renderTimeline(); return; }
+  const cf = t.closest("[data-cf]"); if (cf) { cFilter = cf.dataset.cf; renderComments(); return; }
+  const cs = t.closest("[data-cset]"); if (cs) {
+    if (!db) return; cs.disabled = true;
+    const v = cs.dataset.v, cur = comments.get(cs.dataset.cset) || {};
+    const patch = v === "pendente"
+      ? { status: "pendente", answeredAt: { __delete__: true }, ...(cur.status === "na_fila" || cur.status === "erro" ? { replyText: { __delete__: true }, replyQueuedAt: { __delete__: true }, replyError: { __delete__: true } } : {}) }
+      : { status: v, answeredAt: new Date().toISOString() };
+    try { await db.doc("comments/" + cs.dataset.cset).update(patch); } catch { cs.disabled = false; }
+    return;
+  }
+  const co = t.closest("[data-copen]"); if (co) { openReply.add(co.dataset.copen); renderComments(); const ta = document.querySelector(`[data-draft="${CSS.escape(co.dataset.copen)}"]`); if (ta) ta.focus(); return; }
+  const cc = t.closest("[data-cclose]"); if (cc) { openReply.delete(cc.dataset.cclose); delete drafts[cc.dataset.cclose]; renderComments(); return; }
+  const cse = t.closest("[data-csend]"); if (cse) {
+    const id = cse.dataset.csend, ta = document.querySelector(`[data-draft="${CSS.escape(id)}"]`), text = (ta ? ta.value : "").trim();
+    if (!text) { if (ta) ta.focus(); return; }
+    if (!db) return; cse.disabled = true;
+    try {
+      await db.doc("comments/" + id).update({ status: "na_fila", replyText: text.slice(0, REPLY_MAX), replyQueuedAt: new Date().toISOString(), replyError: { __delete__: true } });
+      openReply.delete(id); delete drafts[id]; renderComments();
+    } catch { cse.disabled = false; }
+    return;
+  }
+  const f = t.closest("[data-f]"); if (f) { filter = f.dataset.f; renderSegs(); renderTable(); return; }
+  if (t.closest("a")) return;
+  const r = t.closest("[data-id]"); if (r && !t.closest(".drawer")) openDrawer(r.dataset.id);
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  const r = e.target.closest?.("tr[data-id], .day[data-id]"); if (r) openDrawer(r.dataset.id);
+});
+$("search").addEventListener("input", renderTable);
+$("prev").addEventListener("click", () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderCal(); });
+$("nextm").addEventListener("click", () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderCal(); });
+
+$("saveTime").addEventListener("click", async () => {
+  if (!db) return;
+  const time = $("postTime").value;
+  if (!time) { $("status").textContent = "Escolha um horário."; return; }
+  const btn = $("saveTime"); btn.disabled = true;
+  // only videos approved but not yet scheduled on TikTok move to the new time
+  const todo = [...docs.entries()].filter(([, d]) => d.status === "aprovado" && d.postTime !== time);
+  try {
+    await db.doc("config/agenda").set({ postTime: time });
+    defaultTime = time;
+    for (let i = 0; i < todo.length; i++) {
+      $("status").textContent = `Atualizando ${i + 1} de ${todo.length}…`;
+      await db.doc("videos/" + todo[i][0]).update({ postTime: time });
+    }
+    $("status").textContent = `Salvo. Próximos vídeos às ${time}.` + (todo.length ? ` ${todo.length} aprovado${todo.length > 1 ? "s" : ""} ainda não agendado${todo.length > 1 ? "s" : ""} mudaram de horário.` : "") + " Os já agendados no TikTok continuam como estão.";
+  } catch (e) { $("status").textContent = "Não salvou. Tente de novo."; }
+  btn.disabled = !canWrite;
+});
+function renderNextFree() { const n = nextFreeDate(); $("nextFree").textContent = `${wd(n)} ${fmtFull(n)}`; }
+
+route(); render();
+
+(async () => {
+  try { db = await window.claude?.use?.("db"); } catch { db = null; }
+  if (!db) { $("live").textContent = "Abra no claude.ai com sua conta"; $("saveTime").disabled = true; return; }
+  try { const user = await window.claude.use("user"); const w = user ? await user.can("data.write") : null; if (w === false) { canWrite = false; $("saveTime").disabled = true; } } catch {}
+  const timer = setTimeout(() => { $("live").textContent = "Sem conexão com a fila ainda"; }, 10000);
+  db.collection("tiktokVideos").onSnapshot(snap => { ttVideos = new Map(snap.docs.map(d => [d.id, d.data()])); renderComments(); }, () => {});
+  db.collection("comments").onSnapshot(snap => { comments = new Map(snap.docs.map(d => [d.id, d.data()])); renderComments(); }, () => { $("clist").innerHTML = `<div class="empty">Os comentários não puderam ser carregados agora.</div>`; });
+  db.doc("config/lembrete").onSnapshot(s => { reminderCfg = s.exists ? s.data() : null; renderReminder(); }, () => {});
+  db.collection("videos").onSnapshot(snap => {
+    if (!snap.metadata.fromCache) { clearTimeout(timer); $("live").innerHTML = `<i></i> Ao vivo · ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`; }
+    docs = new Map(snap.docs.map(d => [d.id, d.data()]));
+    render();
+  }, () => { clearTimeout(timer); $("live").textContent = "A fila não pôde ser carregada agora"; });
+  db.doc("config/agenda").onSnapshot(s => {
+    const c = s.exists ? s.data() : null; if (!c) return;
+    if (c.postTime) { defaultTime = c.postTime; if (document.activeElement !== $("postTime")) $("postTime").value = c.postTime; renderNextFree(); }
+  }, () => {});
+})();
+</script>
+
+</body></html>
