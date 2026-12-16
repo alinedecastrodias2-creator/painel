@@ -47,14 +47,20 @@
 
   // ---- conversa com a Fila do Claude ----
   const fila = () => { try { return window.top.opener || null; } catch { return null; } };
-  const ligada = () => fila() && Date.now() - lastSeen < 90000;
-  function send(msg) { const w = fila(); if (!w) return false; try { w.postMessage(msg, FILA_ORIGIN); return true; } catch { return false; } }
+  const ligada = () => Date.now() - lastSeen < 90000;
+  // a Fila fala com o painel pela janelinha de ponte (canal do navegador) ou, nas versões antigas, direto pela janela que abriu o painel
+  const canal = (() => { try { return new BroadcastChannel("painel-ponte-fila"); } catch { return null; } })();
+  function send(msg) {
+    let foi = false;
+    if (canal) { try { canal.postMessage(msg); foi = true; } catch {} }
+    const w = fila(); if (w) { try { w.postMessage(msg, FILA_ORIGIN); foi = true; } catch {} }
+    return foi;
+  }
   function hello() { send({ t: "painel-ola" }); }
   function flush() { for (const p of pedidos) send({ t: "painel-pedido", p }); }
 
-  window.addEventListener("message", e => {
-    if (e.origin !== FILA_ORIGIN) return;
-    const m = e.data || {};
+  function receber(m) {
+    m = m || {};
     if (m.t === "fila-dados" && m.collections) {
       lastSeen = Date.now();
       base = { exportedAt: m.at || new Date().toISOString(), collections: m.collections };
@@ -64,7 +70,9 @@
       lastSeen = Date.now();
       pedidos = pedidos.filter(p => p.id !== m.id); lsSet(LS_PED, pedidos); emit();
     }
-  });
+  }
+  window.addEventListener("message", e => { if (e.origin === FILA_ORIGIN) receber(e.data); });
+  if (canal) canal.onmessage = e => receber(e.data);
   window.addEventListener("storage", e => {
     if (e.key === LS_CACHE) {
       const nova = lsGet(LS_CACHE, null);
@@ -91,7 +99,7 @@
       document.body.appendChild(a);
     }
     a.innerHTML = base.exportedAt
-      ? "Mostrando a última cópia. Para atualizar, abra a Fila no Claude e clique em <b>Abrir painel</b>."
+      ? "Mostrando a última cópia. Para atualizar, abra a Fila no Claude e clique em <b>Abrir painel</b> (lá embaixo, na barra roxa)."
       : "Para ver a Fila aqui, abra a Fila no Claude e clique em <b>Abrir painel</b>.";
   }
 
@@ -113,7 +121,7 @@
   };
 
   hello();
-  setInterval(() => { if (!ligada()) hello(); setStatus(); }, 5000);
+  setInterval(() => { if (!ligada() || Date.now() - lastSeen > 30000) hello(); setStatus(); }, 5000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) hello(); });
 
   window.claude = { use: async what => what === "user" ? { can: async () => true } : what === "db" ? db : null };
