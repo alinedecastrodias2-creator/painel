@@ -57,12 +57,46 @@
   .ola{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:26px}
   .ola h1{margin:0;font-size:clamp(34px,4vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1}
   .ola p{margin:0;color:var(--suave);font-size:16px}
-  .grade{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
-  .coluna{display:grid;gap:20px;min-width:0}
+  .grade{display:grid;grid-template-columns:repeat(var(--ncol,2),minmax(0,1fr));gap:20px;align-items:start}
+  .coluna{display:flex;flex-direction:column;gap:20px;min-width:0;min-height:80px}
   .bloco{background:var(--cartao);border-radius:22px;padding:22px 24px;border-top:6px solid var(--b);min-width:0}
   .bloco.fila{--b:var(--fila)} .bloco.estudio{--b:var(--estudio)} .bloco.pessoal{--b:var(--inicio)}
-  .bloco-topo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
-  .bloco h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .bloco.legendas{--b:#ff8a5b} .bloco.gravar{--b:var(--fila)} .bloco.notas{--b:var(--assin)} .bloco.estudar{--b:#5b7cfa}
+  .bloco-topo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px;cursor:grab;user-select:none;touch-action:none}
+  .bloco-topo .dir{display:flex;align-items:baseline;gap:12px}
+  .bloco h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em;cursor:grab}
+  .bloco.arrastando{position:fixed;z-index:40;pointer-events:none;box-shadow:0 24px 60px rgb(36 23 51 / .28);transform:rotate(-.6deg)}
+  .vaga{border:2px dashed #c9b9e3;border-radius:22px;background:#ece5f6}
+  body.arrastando-algo,body.arrastando-algo *{cursor:grabbing!important}
+  /* modo Personalizar */
+  .personalizar-btn{border:1px solid var(--linha);background:var(--cartao);color:var(--escuro);font:inherit;font-size:14px;font-weight:600;border-radius:99px;padding:7px 14px;cursor:pointer}
+  .personalizar-btn:hover{background:#efe8f8}
+  .ajustes{display:none;flex-wrap:wrap;align-items:center;gap:10px 18px;background:var(--escuro);color:var(--texto);border-radius:18px;padding:14px 18px;margin:-6px 0 22px;font-size:14px}
+  .editando .ajustes{display:flex}
+  .ajustes .grupo{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ajustes button{font:inherit;font-size:13.5px;font-weight:600;border:0;border-radius:99px;padding:6px 12px;background:var(--tinta-2);color:var(--texto);cursor:pointer}
+  .ajustes button:hover{background:#4a3762}
+  .ajustes button[aria-pressed="true"]{background:var(--inicio);color:var(--escuro)}
+  .ajustes .pronto{margin-left:auto;background:var(--inicio);color:var(--escuro)}
+  .ajustes .dica{color:var(--apagado)}
+  .ctrl{display:none;gap:4px}
+  .editando .ctrl{display:flex}
+  .ctrl button{border:0;background:#f1ebf8;color:var(--escuro);border-radius:8px;width:28px;height:28px;font-size:14px;cursor:pointer;line-height:1}
+  .ctrl button:hover{background:#e4d9f2}
+  .editando .bloco h2{outline:1px dashed #c9b9e3;outline-offset:4px;border-radius:4px;cursor:text}
+  .editando .bloco{box-shadow:0 0 0 2px #e2d9ee}
+  .editando .coluna:empty{border:2px dashed #c9b9e3;border-radius:22px;min-height:200px}
+  /* blocos novos */
+  .leg{list-style:none;margin:0;padding:0}
+  .leg li{padding:12px 0;border-top:1px solid var(--linha)}
+  .leg li:first-child{border-top:0;padding-top:0}
+  .leg .txt{margin:0 0 8px;font-size:15px;line-height:1.45;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .leg li.aberta .txt{display:block}
+  .leg .rodape{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--suave)}
+  .leg .rodape button{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--escuro);cursor:pointer;padding:0;text-decoration:underline}
+  .leg .rodape .de{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  textarea.nota{width:100%;min-height:180px;resize:vertical;font:inherit;font-size:15px;line-height:1.5;padding:12px 14px;border:1px solid var(--linha);border-radius:14px;background:#fffbea;color:var(--escuro)}
+  .salvo{font-size:13px;color:var(--suave)}
   .bloco .quando{font-size:13px;color:var(--suave)}
   .ir{border:0;background:none;color:var(--escuro);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:4px 0;border-bottom:2px solid var(--b)}
   .numeros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
@@ -121,25 +155,36 @@
 <main id="main">
   <section id="t-inicio" role="tabpanel">
     <div class="inicio">
-      <div class="ola"><h1 id="ola">Olá, Aline</h1><p id="hoje"></p></div>
-      <div class="grade">
-        <div class="coluna">
-          <section class="bloco fila" aria-labelledby="h-fila">
-            <div class="bloco-topo"><h2 id="h-fila">Fila do TikTok</h2><span class="quando" id="fila-quando"></span></div>
-            <div id="fila-corpo"><p class="vazio">Carregando a Fila…</p></div>
-          </section>
-        </div>
-        <div class="coluna">
-          <section class="bloco estudio" aria-labelledby="h-estudio">
-            <div class="bloco-topo"><h2 id="h-estudio">Meu Estúdio</h2><button class="ir" type="button" data-ir="estudio">Abrir</button></div>
-            <div id="estudio-corpo"><p class="vazio">Carregando o Meu Estúdio…</p></div>
-          </section>
-          <section class="bloco pessoal" aria-labelledby="h-pessoal">
-            <div class="bloco-topo"><h2 id="h-pessoal">Pra não esquecer</h2><span class="quando">fica salvo neste computador</span></div>
-            <ul class="tarefas" id="tarefas"></ul>
-            <form class="nova" id="nova-tarefa"><input id="tarefa-texto" placeholder="Escreva uma coisa para fazer" aria-label="Nova tarefa" autocomplete="off"><button type="submit">Anotar</button></form>
-          </section>
-        </div>
+      <div class="ola"><h1 id="ola">Olá, Aline</h1><p><span id="hoje"></span> &nbsp; <button class="personalizar-btn" id="personalizar" type="button">Personalizar</button></p></div>
+      <div class="ajustes" id="ajustes" aria-label="Personalizar o Início">
+        <span class="dica">Arraste cada bloco pelo título. Clique no nome para trocar.</span>
+        <span class="grupo">Colunas: <button type="button" data-colunas="1">1</button><button type="button" data-colunas="2">2</button><button type="button" data-colunas="3">3</button></span>
+        <span class="grupo" id="escondidos"></span>
+        <span class="grupo"><button type="button" id="novo-lista">+ Bloco de lista</button><button type="button" id="novo-nota">+ Bloco de anotação</button></span>
+        <button type="button" id="padrao">Voltar ao original</button>
+        <button type="button" class="pronto" id="pronto">Pronto</button>
+      </div>
+      <div class="grade" id="grade"></div>
+      <div hidden id="reserva">
+        <section class="bloco fila" data-bloco="fila">
+          <div class="bloco-topo"><h2 data-titulo>Fila do TikTok</h2><span class="dir"><span class="quando" id="fila-quando"></span></span></div>
+          <div id="fila-corpo"><p class="vazio">Carregando a Fila…</p></div>
+        </section>
+        <section class="bloco legendas" data-bloco="legendas">
+          <div class="bloco-topo"><h2 data-titulo>Legendas prontas</h2><span class="dir"><span class="quando">do Meu Estúdio</span></span></div>
+          <div id="legendas-corpo"></div>
+        </section>
+        <section class="bloco gravar" data-bloco="gravar">
+          <div class="bloco-topo"><h2 data-titulo>Gravar hoje</h2><span class="dir"><button class="ir" type="button" data-ir="estudio">Abrir</button></span></div>
+          <div id="gravar-corpo"></div>
+        </section>
+        <section class="bloco estudio" data-bloco="estudio">
+          <div class="bloco-topo"><h2 data-titulo>Meu Estúdio</h2><span class="dir"><button class="ir" type="button" data-ir="estudio">Abrir</button></span></div>
+          <div id="estudio-corpo"><p class="vazio">Carregando o Meu Estúdio…</p></div>
+        </section>
+        <section class="bloco notas" data-bloco="notas" data-tipo="nota"><div class="bloco-topo"><h2 data-titulo>Anotações</h2><span class="dir"></span></div></section>
+        <section class="bloco estudar" data-bloco="estudar" data-tipo="lista"><div class="bloco-topo"><h2 data-titulo>Estudar</h2><span class="dir"></span></div></section>
+        <section class="bloco pessoal" data-bloco="pessoal" data-tipo="lista"><div class="bloco-topo"><h2 data-titulo>Pra não esquecer</h2><span class="dir"></span></div></section>
       </div>
     </div>
   </section>
@@ -223,7 +268,7 @@
     const c = ler("painel_fila_cache");
     if(!c || !c.collections || !c.collections.videos){
       $("fila-quando").textContent = "";
-      $("fila-corpo").innerHTML = `<p class="vazio">O resumo aparece depois que a Fila for ligada ao GitHub. <button type="button" data-ir="fila">Abrir a Fila</button></p>`;
+      $("fila-corpo").innerHTML = `<p class="vazio">O resumo aparece quando você abrir a Fila no Claude e clicar em <b>Abrir painel</b>.</p>`;
       return;
     }
     const vids = Object.entries(c.collections.videos || {}), coms = Object.values(c.collections.comments || {});
@@ -281,26 +326,249 @@
         : `<p class="vazio">Nada marcado para gravar, editar ou postar nesta semana.</p>`}`;
   }
 
-  function lerTarefas(){ return ler("painel-tarefas") || []; }
-  function salvarTarefas(t){ try{ localStorage.setItem("painel-tarefas", JSON.stringify(t)); }catch(e){} desenharTarefas(); }
-  function desenharTarefas(){
-    const t = lerTarefas();
-    $("tarefas").innerHTML = t.length ? t.map((x, i) => `<li class="${x.feita ? "feita" : ""}"><input type="checkbox" data-t="${i}" ${x.feita ? "checked" : ""} aria-label="Feita"><span>${esc(x.texto)}</span><button class="x" type="button" data-apagar="${i}" aria-label="Apagar">×</button></li>`).join("")
+  const gravar = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+  function itensEstudio(){
+    const d = ler("meu-estudio-v3") || ler("meu-estudio-v2"), lixo = ler("meu-estudio-tomb") || {};
+    return (d && Array.isArray(d.v) ? d.v : []).filter(x => x && !x.deleted && !x.trash && !lixo[x.id]);
+  }
+  const semEstudio = `<p class="vazio">Os vídeos do Meu Estúdio ainda não estão neste computador. Abra o Meu Estúdio e use a sincronização uma vez. <button type="button" data-ir="estudio">Abrir o Meu Estúdio</button></p>`;
+
+  // Legendas que você escreveu no Meu Estúdio (mostra a legenda, não o título)
+  function desenharLegendas(){
+    const itens = itensEstudio();
+    if(!itens.length){ $("legendas-corpo").innerHTML = semEstudio; return; }
+    const com = itens.filter(x => (x.caption || "").trim() && x.status !== "publicado")
+      .sort((a, b) => (paraIso(a.publishAt) || "9").localeCompare(paraIso(b.publishAt) || "9"));
+    $("legendas-corpo").innerHTML = com.length ? `<ul class="leg">${com.map(x => `<li data-id="${esc(x.id)}">
+        <p class="txt">${esc(x.caption.trim())}</p>
+        <div class="rodape"><span class="de">${x.publishAt ? "postar " + ddmm(paraIso(x.publishAt)) + " · " : ""}${esc(x.title || "")}</span>
+        <button type="button" data-abrir-leg>Ver inteira</button><button type="button" data-copiar="${esc(x.id)}">Copiar</button></div></li>`).join("")}</ul>`
+      : `<p class="vazio">Nenhuma legenda escrita nos vídeos que ainda não foram postados.</p>`;
+  }
+  async function copiar(texto){
+    try{ await navigator.clipboard.writeText(texto); return true; }
+    catch(e){ const t = document.createElement("textarea"); t.value = texto; document.body.appendChild(t); t.select(); const ok = document.execCommand("copy"); t.remove(); return ok; }
+  }
+
+  // Gravar hoje: o que está marcado para gravar hoje (e o que ficou atrasado)
+  function desenharGravar(){
+    const itens = itensEstudio();
+    if(!itens.length){ $("gravar-corpo").innerHTML = semEstudio; return; }
+    const hoje = iso(new Date()), feito = ["gravado", "editado", "publicado"];
+    const lista = itens.filter(x => { const k = paraIso(x.recordAt); return k && k <= hoje && !feito.includes(x.status); })
+      .sort((a, b) => paraIso(a.recordAt).localeCompare(paraIso(b.recordAt)));
+    const prontos = itens.filter(x => x.status === "pronto" && !paraIso(x.recordAt)).length;
+    $("gravar-corpo").innerHTML = lista.length
+      ? `<ul class="dias">${lista.map(x => { const k = paraIso(x.recordAt); return `<li><span class="d hoje">${k < hoje ? "atrasado " + ddmm(k) : "hoje"}</span><span class="t">${esc(x.title || x.theme || x.hook || "Sem título")}</span><span class="selo gravar">${esc(x.format || "Gravar")}</span></li>`; }).join("")}</ul>`
+      : `<p class="vazio">Nada marcado para gravar hoje.${prontos ? ` Há ${prontos} roteiro${prontos > 1 ? "s" : ""} pronto${prontos > 1 ? "s" : ""} sem data. <button type="button" data-ir="estudio">Ver no Meu Estúdio</button>` : ""}</p>`;
+  }
+
+  /* ---------- blocos de lista e de anotação (Estudar, Pra não esquecer, Anotações e os que você criar) ---------- */
+  const CHAVE = { pessoal: "painel-tarefas", estudar: "painel-estudar", notas: "painel-notas" };
+  const chave = id => CHAVE[id] || "painel-bloco-" + id;
+  const DICA = { pessoal: "Escreva uma coisa para fazer", estudar: "O que estudar?" };
+  function montarCorpo(sec){
+    const id = sec.dataset.bloco;
+    if(sec.querySelector(".corpo")) return;
+    const c = document.createElement("div"); c.className = "corpo";
+    if(sec.dataset.tipo === "nota"){
+      c.innerHTML = `<textarea class="nota" placeholder="Escreva aqui. Fica salvo sozinho, neste computador." aria-label="Anotações"></textarea>`;
+      sec.querySelector(".dir").innerHTML = `<span class="salvo"></span>`;
+      const ta = c.querySelector("textarea"); ta.value = ler(chave(id)) || "";
+      let t = null;
+      ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { gravar(chave(id), ta.value); sec.querySelector(".salvo").textContent = "salvo"; }, 400); sec.querySelector(".salvo").textContent = ""; });
+    } else {
+      c.innerHTML = `<ul class="tarefas"></ul><form class="nova"><input placeholder="${DICA[id] || "Escreva um item"}" aria-label="Novo item" autocomplete="off"><button type="submit">Anotar</button></form>`;
+      c.querySelector("form").addEventListener("submit", e => { e.preventDefault(); const inp = c.querySelector("input"), v = inp.value.trim(); if(!v) return; const t = ler(chave(id)) || []; t.push({ texto: v, feita: false }); gravar(chave(id), t); inp.value = ""; desenharLista(sec); });
+      c.addEventListener("change", e => { const i = e.target.dataset.t; if(i == null) return; const t = ler(chave(id)) || []; t[i].feita = e.target.checked; gravar(chave(id), t); desenharLista(sec); });
+      c.addEventListener("click", e => { const i = e.target.dataset.apagar; if(i == null) return; const t = ler(chave(id)) || []; t.splice(i, 1); gravar(chave(id), t); desenharLista(sec); });
+    }
+    sec.appendChild(c);
+  }
+  function desenharLista(sec){
+    const t = ler(chave(sec.dataset.bloco)) || [];
+    sec.querySelector(".tarefas").innerHTML = t.length ? t.map((x, i) => `<li class="${x.feita ? "feita" : ""}"><input type="checkbox" data-t="${i}" ${x.feita ? "checked" : ""} aria-label="Feito"><span>${esc(x.texto)}</span><button class="x" type="button" data-apagar="${i}" aria-label="Apagar">×</button></li>`).join("")
       : `<li><span class="vazio">Nada anotado.</span></li>`;
   }
-  $("tarefas").addEventListener("change", e => { const i = e.target.dataset.t; if(i == null) return; const t = lerTarefas(); t[i].feita = e.target.checked; salvarTarefas(t); });
-  $("tarefas").addEventListener("click", e => { const i = e.target.dataset.apagar; if(i == null) return; const t = lerTarefas(); t.splice(i, 1); salvarTarefas(t); });
-  $("nova-tarefa").addEventListener("submit", e => { e.preventDefault(); const v = $("tarefa-texto").value.trim(); if(!v) return; const t = lerTarefas(); t.push({ texto: v, feita: false }); salvarTarefas(t); $("tarefa-texto").value = ""; });
+
+  /* ---------- arrumação do Início (fica salva neste computador) ---------- */
+  const PADRAO = { colunas: 2, cols: [["fila", "legendas", "gravar", "pessoal"], ["estudio", "notas", "estudar"], []], ocultos: [], titulos: {}, extras: [] };
+  let layout = Object.assign(JSON.parse(JSON.stringify(PADRAO)), ler("painel-layout") || {});
+  const salvarLayout = () => gravar("painel-layout", layout);
+  const grade = $("grade"), reserva = $("reserva");
+  const todos = () => [...document.querySelectorAll("[data-bloco]")];
+  const blocoDe = id => document.querySelector(`[data-bloco="${CSS.escape(id)}"]`);
+  const nomeDe = sec => sec.querySelector("[data-titulo]").textContent.trim();
+
+  function criarExtra(x){
+    if(blocoDe(x.id)) return;
+    const s = document.createElement("section");
+    s.className = "bloco pessoal"; s.dataset.bloco = x.id; s.dataset.tipo = x.tipo; s.dataset.extra = "1";
+    s.innerHTML = `<div class="bloco-topo"><h2 data-titulo></h2><span class="dir"></span></div>`;
+    s.querySelector("h2").textContent = x.titulo;
+    reserva.appendChild(s);
+  }
+  function montarControles(sec){
+    if(sec.querySelector(".ctrl")) return;
+    const c = document.createElement("span"); c.className = "ctrl";
+    c.innerHTML = `<button type="button" data-mover="cima" title="Subir" aria-label="Subir">↑</button><button type="button" data-mover="baixo" title="Descer" aria-label="Descer">↓</button><button type="button" data-mover="esq" title="Para a coluna da esquerda" aria-label="Coluna da esquerda">←</button><button type="button" data-mover="dir" title="Para a coluna da direita" aria-label="Coluna da direita">→</button><button type="button" data-esconder title="Esconder este bloco" aria-label="Esconder">✕</button>`;
+    sec.querySelector(".bloco-topo").appendChild(c);
+  }
+  function arrumar(){
+    layout.extras.forEach(criarExtra);
+    const n = Math.min(3, Math.max(1, layout.colunas || 2));
+    grade.style.setProperty("--ncol", n);
+    todos().forEach(sec => reserva.appendChild(sec)); // guarda os blocos antes de refazer as colunas
+    grade.innerHTML = "";
+    const cols = [];
+    for(let i = 0; i < n; i++){ const d = document.createElement("div"); d.className = "coluna"; grade.appendChild(d); cols.push(d); }
+    const usados = new Set();
+    (layout.cols || []).forEach((lista, i) => (lista || []).forEach(id => {
+      const sec = blocoDe(id); if(!sec || usados.has(id) || layout.ocultos.includes(id)) return;
+      usados.add(id); cols[Math.min(i, n - 1)].appendChild(sec);
+    }));
+    todos().forEach(sec => {
+      const id = sec.dataset.bloco;
+      if(usados.has(id)) return;
+      if(layout.ocultos.includes(id)) { reserva.appendChild(sec); return; }
+      cols.reduce((a, b) => (a.children.length <= b.children.length ? a : b)).appendChild(sec);
+    });
+    todos().forEach(sec => { const t = layout.titulos[sec.dataset.bloco]; if(t) sec.querySelector("[data-titulo]").textContent = t; montarControles(sec); if(sec.dataset.tipo) montarCorpo(sec); });
+    lerDaTela();
+    desenharAjustes();
+  }
+  function lerDaTela(){
+    layout.cols = [...grade.children].map(col => [...col.children].filter(x => x.dataset.bloco).map(x => x.dataset.bloco));
+    salvarLayout();
+  }
+  function desenharAjustes(){
+    document.querySelectorAll("[data-colunas]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.colunas === (layout.colunas || 2)));
+    $("escondidos").innerHTML = layout.ocultos.length
+      ? "Escondidos: " + layout.ocultos.map(id => { const s = blocoDe(id); return s ? `<button type="button" data-mostrar="${esc(id)}" title="Mostrar de novo">+ ${esc(nomeDe(s))}</button>` : ""; }).join("")
+      : "";
+  }
+  function editar(sim){
+    document.body.classList.toggle("editando", sim);
+    $("t-inicio").classList.toggle("editando", sim);
+    $("personalizar").textContent = sim ? "Personalizando…" : "Personalizar";
+    document.querySelectorAll("#grade [data-titulo]").forEach(h => { h.contentEditable = sim ? "true" : "false"; h.spellcheck = false; });
+  }
+  $("personalizar").addEventListener("click", () => editar(!$("t-inicio").classList.contains("editando")));
+  $("pronto").addEventListener("click", () => editar(false));
+  $("ajustes").addEventListener("click", e => {
+    const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.colunas){ layout.colunas = +b.dataset.colunas; arrumar(); editar(true); }
+    else if(b.dataset.mostrar){ layout.ocultos = layout.ocultos.filter(x => x !== b.dataset.mostrar); arrumar(); editar(true); desenharInicio(); }
+    else if(b.id === "novo-lista" || b.id === "novo-nota"){
+      const tipo = b.id === "novo-lista" ? "lista" : "nota";
+      const x = { id: "b" + Date.now().toString(36), tipo, titulo: tipo === "lista" ? "Nova lista" : "Nova anotação" };
+      layout.extras.push(x); (layout.cols[0] = layout.cols[0] || []).unshift(x.id); arrumar(); editar(true); desenharInicio();
+      const h = blocoDe(x.id).querySelector("h2"); h.focus(); document.getSelection().selectAllChildren(h);
+    }
+    else if(b.id === "padrao"){
+      if(!confirmar(b, "Clique de novo para voltar ao original")) return;
+      layout.extras.forEach(x => { const s = blocoDe(x.id); if(s) s.remove(); });
+      layout = JSON.parse(JSON.stringify(PADRAO));
+      todos().forEach(sec => { const h = sec.querySelector("[data-titulo]"); h.textContent = h.dataset.original || h.textContent; });
+      arrumar(); editar(true); desenharInicio();
+    }
+  });
+  // confirmação sem janela: o primeiro clique avisa, o segundo confirma
+  function confirmar(b, aviso){
+    if(b.dataset.certeza){ delete b.dataset.certeza; return true; }
+    const antes = b.textContent; b.dataset.certeza = "1"; b.textContent = aviso; b.title = aviso === "!" ? "Clique de novo para apagar este bloco e o que está escrito nele" : aviso;
+    setTimeout(() => { delete b.dataset.certeza; b.textContent = antes; }, 3000);
+    return false;
+  }
+  todos().forEach(sec => { const h = sec.querySelector("[data-titulo]"); h.dataset.original = h.textContent; });
+  // trocar o nome de um bloco
+  grade.addEventListener("keydown", e => { if(e.target.matches("[data-titulo]") && e.key === "Enter"){ e.preventDefault(); e.target.blur(); } });
+  grade.addEventListener("focusout", e => {
+    const h = e.target.closest("[data-titulo]"); if(!h) return;
+    const sec = h.closest("[data-bloco]"), id = sec.dataset.bloco, v = h.textContent.trim();
+    if(!v){ h.textContent = layout.titulos[id] || h.dataset.original; return; }
+    const ex = layout.extras.find(x => x.id === id);
+    if(ex) ex.titulo = v; else if(v === h.dataset.original) delete layout.titulos[id]; else layout.titulos[id] = v;
+    salvarLayout(); desenharAjustes();
+  });
+  // botões de cada bloco (setas e esconder) e cópia de legenda
+  grade.addEventListener("click", async e => {
+    const b = e.target.closest("button"); if(!b) return;
+    const sec = b.closest("[data-bloco]");
+    if(b.dataset.mover){
+      const col = sec.parentElement, cols = [...grade.children], i = cols.indexOf(col);
+      if(b.dataset.mover === "cima" && sec.previousElementSibling) col.insertBefore(sec, sec.previousElementSibling);
+      if(b.dataset.mover === "baixo" && sec.nextElementSibling) col.insertBefore(sec.nextElementSibling, sec);
+      if(b.dataset.mover === "esq" && i > 0) cols[i - 1].appendChild(sec);
+      if(b.dataset.mover === "dir" && i < cols.length - 1) cols[i + 1].appendChild(sec);
+      lerDaTela(); b.focus();
+    } else if(b.hasAttribute("data-esconder")){
+      if(sec.dataset.extra && !confirmar(b, "!")) return;
+      if(sec.dataset.extra){ layout.extras = layout.extras.filter(x => x.id !== sec.dataset.bloco); try{ localStorage.removeItem(chave(sec.dataset.bloco)); }catch(err){} sec.remove(); }
+      else { layout.ocultos.push(sec.dataset.bloco); reserva.appendChild(sec); }
+      lerDaTela(); desenharAjustes();
+    } else if(b.hasAttribute("data-abrir-leg")){
+      const li = b.closest("li"); li.classList.toggle("aberta"); b.textContent = li.classList.contains("aberta") ? "Ver menos" : "Ver inteira";
+    } else if(b.dataset.copiar){
+      const x = itensEstudio().find(y => y.id === b.dataset.copiar); if(!x) return;
+      const ok = await copiar((x.caption.trim() + "\n\n" + (x.hashtags || "").trim()).trim());
+      b.textContent = ok ? "Copiada!" : "Não copiou"; setTimeout(() => b.textContent = "Copiar", 1800);
+    }
+  });
+
+  // arrastar um bloco pelo título, para cima, para baixo ou para outra coluna
+  let arraste = null;
+  grade.addEventListener("pointerdown", e => {
+    const topo = e.target.closest(".bloco-topo");
+    if(!topo || e.button !== 0 || e.target.closest("button,input,textarea,a,[contenteditable='true']")) return;
+    arraste = { sec: topo.closest("[data-bloco]"), x: e.clientX, y: e.clientY, ativo: false, topo };
+    topo.setPointerCapture(e.pointerId);
+  });
+  grade.addEventListener("pointermove", e => {
+    if(!arraste) return;
+    const a = arraste;
+    if(!a.ativo){
+      if(Math.hypot(e.clientX - a.x, e.clientY - a.y) < 6) return;
+      const r = a.sec.getBoundingClientRect();
+      a.dx = a.x - r.left; a.dy = a.y - r.top;
+      a.vaga = document.createElement("div"); a.vaga.className = "vaga"; a.vaga.style.height = r.height + "px";
+      a.sec.parentElement.insertBefore(a.vaga, a.sec);
+      a.sec.style.width = r.width + "px"; a.sec.classList.add("arrastando"); document.body.classList.add("arrastando-algo");
+      a.ativo = true;
+    }
+    a.sec.style.left = (e.clientX - a.dx) + "px"; a.sec.style.top = (e.clientY - a.dy) + "px";
+    const cols = [...grade.children];
+    const col = cols.find(c => { const r = c.getBoundingClientRect(); return e.clientX >= r.left - 10 && e.clientX <= r.right + 10; })
+      || cols.reduce((m, c) => { const r = c.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.right) / 2); return !m || d < m.d ? { c, d } : m; }, null).c;
+    const antes = [...col.children].find(x => x !== a.sec && x !== a.vaga && (() => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; })());
+    if(antes) col.insertBefore(a.vaga, antes); else col.appendChild(a.vaga);
+  });
+  function soltar(){
+    if(!arraste) return;
+    const a = arraste; arraste = null;
+    if(!a.ativo) return;
+    a.vaga.parentElement.insertBefore(a.sec, a.vaga); a.vaga.remove();
+    a.sec.classList.remove("arrastando"); a.sec.style.cssText = ""; document.body.classList.remove("arrastando-algo");
+    lerDaTela();
+  }
+  grade.addEventListener("pointerup", soltar);
+  grade.addEventListener("pointercancel", soltar);
 
   function desenharInicio(){
     const h = new Date().getHours();
     $("ola").textContent = (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + ", Aline";
     const dt = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
     $("hoje").textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
-    desenharFila(); desenharEstudio(); desenharTarefas();
+    desenharFila(); desenharEstudio(); desenharLegendas(); desenharGravar();
+    todos().forEach(sec => { if(sec.dataset.tipo === "lista") desenharLista(sec); });
   }
+  arrumar();
   // os sites dentro do painel guardam os dados no mesmo endereço; quando mudam, o Início se atualiza
-  window.addEventListener("storage", e => { if(document.body.dataset.aba === "inicio" && /fila|estudio|tarefas/.test(e.key || "")) desenharInicio(); });
+  window.addEventListener("storage", e => {
+    if(document.body.dataset.aba !== "inicio" || !/fila|estudio|tarefas|estudar|painel-bloco/.test(e.key || "")) return;
+    desenharFila(); desenharEstudio(); desenharLegendas(); desenharGravar();
+    todos().forEach(sec => { if(sec.dataset.tipo === "lista") desenharLista(sec); });
+  });
 
   let inicial = location.hash.slice(1);
   if(!ABAS.includes(inicial)){ try{ inicial = localStorage.getItem("painel-aba"); }catch(e){} }
