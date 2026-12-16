@@ -196,7 +196,7 @@
 <script>
   const SITES = {
     fila:    { site: "fila/", claude: "https://claude.ai/artifact/Ea3vgZKXUFA3qJgJrV5RXR", nome: "Fila do TikTok" },
-    estudio: { site: "https://alinedecastrodias2-creator.github.io/Meu-estudio/", claude: "https://claude.ai/artifact/Ppu5wXRr2hdLffU3BLfz5g", nome: "Meu Estúdio" },
+    estudio: { site: "estudio/", claude: "https://claude.ai/artifact/Ppu5wXRr2hdLffU3BLfz5g", nome: "Meu Estúdio" },
     assin:   { site: "https://alinedecastrodias2-creator.github.io/assinaturas-cursos/", claude: "https://claude.ai/artifact/313dqJ1AQRExwC4Newfdgv", nome: "Assinaturas" }
   };
   const ABAS = ["inicio", "fila", "estudio", "assin", "juntos"];
@@ -303,9 +303,7 @@
 
   const ETAPAS = [["ideia","Ideias"],["pendente","Roteiros pendentes"],["pronto","Prontos para gravar"],["gravado","Gravados, falta editar"],["editado","Editados, falta postar"]];
   function desenharEstudio(){
-    const d = ler("meu-estudio-v3") || ler("meu-estudio-v2");
-    const lixo = ler("meu-estudio-tomb") || {};
-    const itens = (d && Array.isArray(d.v) ? d.v : []).filter(x => x && !x.deleted && !x.trash && !lixo[x.id]);
+    const itens = itensEstudio();
     if(!itens.length){
       $("estudio-corpo").innerHTML = `<p class="vazio">Ainda não há vídeos do Meu Estúdio neste computador. Abra o Meu Estúdio e use a sincronização uma vez para trazer seus dados. <button type="button" data-ir="estudio">Abrir o Meu Estúdio</button></p>`;
       return;
@@ -328,6 +326,8 @@
 
   const gravar = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
   function itensEstudio(){
+    const pc = ler("painel_estudio_cache"), vc = pc && pc["col:videos"];
+    if(vc) return Object.entries(vc).map(([id, x]) => Object.assign({}, x, { id })).filter(x => x && !x.deleted && !x.trash);
     const d = ler("meu-estudio-v3") || ler("meu-estudio-v2"), lixo = ler("meu-estudio-tomb") || {};
     return (d && Array.isArray(d.v) ? d.v : []).filter(x => x && !x.deleted && !x.trash && !lixo[x.id]);
   }
@@ -569,6 +569,9 @@
     desenharFila(); desenharEstudio(); desenharLegendas(); desenharGravar();
     todos().forEach(sec => { if(sec.dataset.tipo === "lista") desenharLista(sec); });
   });
+
+  // a janelinha de ponte pergunta se o painel já está aberto
+  try{ const pres = new BroadcastChannel("painel-presenca"); pres.onmessage = e => { if(e.data === "quem") pres.postMessage("aqui"); if(e.data === "foco") window.focus(); }; }catch(e){}
 
   let inicial = location.hash.slice(1);
   if(!ABAS.includes(inicial)){ try{ inicial = localStorage.getItem("painel-aba"); }catch(e){} }
