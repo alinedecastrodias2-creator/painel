@@ -127,6 +127,18 @@
   .tarefas li:first-child{border-top:0}
   .tarefas input[type=checkbox]{width:18px;height:18px;accent-color:var(--fila);flex:none}
   .tarefas li.feita span{text-decoration:line-through;color:#a596b8}
+  .hojeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:-8px 0 14px}
+  .hojeline button{border:0;background:var(--cartao);border-radius:18px;padding:14px 18px;text-align:left;font:inherit;color:var(--escuro);cursor:pointer;box-shadow:0 1px 0 var(--linha)}
+  .hojeline button:hover{outline:2px solid var(--linha)}
+  .hojeline small{display:block;font-size:13px;color:var(--suave);margin-bottom:2px}
+  .hojeline b{font-size:18px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .alerta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff1d6;color:#8a5200;border-radius:16px;padding:12px 18px;margin-bottom:18px;font-size:15px}
+  .alerta[hidden]{display:none}
+  .alerta button{margin-left:auto;border:0;background:#8a5200;color:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+  .bloco.habitos{--b:#2fae6b}
+  .prazo-selo{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap;background:#eee8f6;color:var(--suave)}
+  .prazo-selo.perto{background:#ffe0ec;color:#c8346a}
+  .nova .prazo{width:auto;flex:none}
   .tarefas .x{margin-left:auto;border:0;background:none;color:#a596b8;font-size:18px;cursor:pointer;line-height:1}
   .nova{display:flex;gap:8px}
   .nova input{flex:1;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--linha);border-radius:12px;background:#faf8fd}
@@ -156,6 +168,8 @@
   <section id="t-inicio" role="tabpanel">
     <div class="inicio">
       <div class="ola"><h1 id="ola">Olá, Aline</h1><p><span id="hoje"></span> &nbsp; <button class="personalizar-btn" id="personalizar" type="button">Personalizar</button></p></div>
+      <div class="hojeline" id="hojeline"></div>
+      <div class="alerta" id="alerta" hidden></div>
       <div class="ajustes" id="ajustes" aria-label="Personalizar o Início">
         <span class="dica">Arraste cada bloco pelo título. Clique no nome para trocar.</span>
         <span class="grupo">Colunas: <button type="button" data-colunas="1">1</button><button type="button" data-colunas="2">2</button><button type="button" data-colunas="3">3</button></span>
@@ -184,6 +198,7 @@
         </section>
         <section class="bloco notas" data-bloco="notas" data-tipo="nota"><div class="bloco-topo"><h2 data-titulo>Anotações</h2><span class="dir"></span></div></section>
         <section class="bloco estudar" data-bloco="estudar" data-tipo="lista"><div class="bloco-topo"><h2 data-titulo>Estudar</h2><span class="dir"></span></div></section>
+        <section class="bloco habitos" data-bloco="habitos"><div class="bloco-topo"><h2 data-titulo>Hábitos de hoje</h2><span class="dir"><span class="quando" id="hab-seq"></span></span></div><div id="hab-corpo"></div></section>
         <section class="bloco pessoal" data-bloco="pessoal" data-tipo="lista"><div class="bloco-topo"><h2 data-titulo>Pra não esquecer</h2><span class="dir"></span></div></section>
       </div>
     </div>
@@ -363,6 +378,59 @@
       : `<p class="vazio">Nada marcado para gravar hoje.${prontos ? ` Há ${prontos} roteiro${prontos > 1 ? "s" : ""} pronto${prontos > 1 ? "s" : ""} sem data. <button type="button" data-ir="estudio">Ver no Meu Estúdio</button>` : ""}</p>`;
   }
 
+  // Hoje em uma linha + aviso de fila acabando
+  function desenharHoje(){
+    const hoje = iso(new Date()), c = ler("painel_fila_cache"), temFila = c && c.collections && c.collections.videos;
+    let noAr = "—", semResp = "—", diasAte = null;
+    if(temFila){
+      const vids = Object.values(c.collections.videos || {});
+      const d = vids.find(v => v.postDate === hoje && v.status !== "pular");
+      noAr = d ? limpa(d.title) + (d.postTime ? " · " + d.postTime : "") : "Nada hoje";
+      semResp = Object.values(c.collections.comments || {}).filter(x => ["pendente", "erro"].includes(x.status || "pendente")).length;
+      const fut = vids.filter(v => ["aprovado", "agendado"].includes(v.status) && v.postDate && v.postDate >= hoje).map(v => v.postDate).sort();
+      diasAte = fut.length ? Math.round((new Date(fut[fut.length - 1] + "T12:00:00") - new Date(hoje + "T12:00:00")) / 864e5) : 0;
+    }
+    const itens = itensEstudio(), feito = ["gravado", "editado", "publicado"];
+    const nGravar = itens.filter(x => { const k = paraIso(x.recordAt); return k && k <= hoje && !feito.includes(x.status); }).length;
+    $("hojeline").innerHTML = `
+      <button type="button" data-ir="fila" data-hash="linha"><small>Vai ao ar hoje</small><b>${esc(noAr)}</b></button>
+      <button type="button" data-ir="estudio"><small>Gravar hoje</small><b>${itens.length ? nGravar + (nGravar === 1 ? " vídeo" : " vídeos") : "—"}</b></button>
+      <button type="button" data-ir="fila" data-hash="comentarios"><small>Comentários</small><b>${semResp === "—" ? "—" : semResp + " para responder"}</b></button>`;
+    const al = $("alerta");
+    if(diasAte !== null && diasAte < 5){
+      al.hidden = false;
+      al.innerHTML = `<span>${diasAte === 0 ? "Não há vídeo programado depois de hoje." : `Faltam só ${diasAte} dia${diasAte > 1 ? "s" : ""} de vídeo programado.`} Aprove mais vídeos na Fila.</span><button type="button" data-ir="fila" data-hash="aprovar">Ir para a Fila</button>`;
+    } else al.hidden = true;
+  }
+
+  // Hábitos de hoje: marca o que fez hoje e conta os dias seguidos com tudo feito
+  const HAB_PADRAO = { lista: ["Beber água", "Treinar", "Dormir cedo"], dias: {} };
+  const lerHab = () => Object.assign({}, HAB_PADRAO, ler("painel-habitos") || {});
+  function desenharHabitos(){
+    const h = lerHab(), hoje = iso(new Date()), dia = h.dias[hoje] || {};
+    const tudo = k => h.lista.length && h.lista.every(n => (h.dias[k] || {})[n]);
+    let seq = 0, k = tudo(hoje) ? hoje : maisDias(hoje, -1);
+    while(tudo(k)){ seq++; k = maisDias(k, -1); }
+    $("hab-seq").textContent = seq ? `${seq} dia${seq > 1 ? "s" : ""} seguido${seq > 1 ? "s" : ""}` : "";
+    $("hab-corpo").innerHTML = `<ul class="tarefas">${h.lista.length ? h.lista.map((n, i) => `<li class="${dia[n] ? "feita" : ""}"><input type="checkbox" data-hab="${i}" ${dia[n] ? "checked" : ""} aria-label="Feito hoje"><span>${esc(n)}</span><button class="x" type="button" data-hab-apagar="${i}" aria-label="Apagar hábito">×</button></li>`).join("") : `<li><span class="vazio">Nenhum hábito.</span></li>`}</ul>
+      <form class="nova" id="hab-novo"><input placeholder="Novo hábito" aria-label="Novo hábito" autocomplete="off"><button type="submit">Anotar</button></form>`;
+  }
+  $("hab-corpo").addEventListener("change", e => {
+    const i = e.target.dataset.hab; if(i == null) return;
+    const h = lerHab(), hoje = iso(new Date()), n = h.lista[i];
+    h.dias[hoje] = Object.assign({}, h.dias[hoje], { [n]: e.target.checked });
+    const corte = maisDias(hoje, -400); Object.keys(h.dias).forEach(k => { if(k < corte) delete h.dias[k]; });
+    gravar("painel-habitos", h); desenharHabitos();
+  });
+  $("hab-corpo").addEventListener("click", e => {
+    const i = e.target.dataset.habApagar; if(i == null) return;
+    const h = lerHab(); h.lista.splice(i, 1); gravar("painel-habitos", h); desenharHabitos();
+  });
+  $("hab-corpo").addEventListener("submit", e => {
+    e.preventDefault(); const inp = e.target.querySelector("input"), v = inp.value.trim(); if(!v) return;
+    const h = lerHab(); if(!h.lista.includes(v)) h.lista.push(v); gravar("painel-habitos", h); desenharHabitos();
+  });
+
   /* ---------- blocos de lista e de anotação (Estudar, Pra não esquecer, Anotações e os que você criar) ---------- */
   const CHAVE = { pessoal: "painel-tarefas", estudar: "painel-estudar", notas: "painel-notas" };
   const chave = id => CHAVE[id] || "painel-bloco-" + id;
@@ -378,21 +446,25 @@
       let t = null;
       ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { gravar(chave(id), ta.value); sec.querySelector(".salvo").textContent = "salvo"; }, 400); sec.querySelector(".salvo").textContent = ""; });
     } else {
-      c.innerHTML = `<ul class="tarefas"></ul><form class="nova"><input placeholder="${DICA[id] || "Escreva um item"}" aria-label="Novo item" autocomplete="off"><button type="submit">Anotar</button></form>`;
-      c.querySelector("form").addEventListener("submit", e => { e.preventDefault(); const inp = c.querySelector("input"), v = inp.value.trim(); if(!v) return; const t = ler(chave(id)) || []; t.push({ texto: v, feita: false }); gravar(chave(id), t); inp.value = ""; desenharLista(sec); });
+      const comPrazo = id === "estudar";
+      c.innerHTML = `<ul class="tarefas"></ul><form class="nova"><input placeholder="${DICA[id] || "Escreva um item"}" aria-label="Novo item" autocomplete="off">${comPrazo ? `<input type="date" class="prazo" aria-label="Data da prova (opcional)" title="Data da prova (opcional)">` : ""}<button type="submit">Anotar</button></form>`;
+      c.querySelector("form").addEventListener("submit", e => { e.preventDefault(); const inp = c.querySelector(".nova input:not(.prazo)"), v = inp.value.trim(); if(!v) return; const dt = c.querySelector(".prazo"); const t = ler(chave(id)) || []; t.push(Object.assign({ texto: v, feita: false }, dt && dt.value ? { prazo: dt.value } : {})); gravar(chave(id), t); inp.value = ""; if(dt) dt.value = ""; desenharLista(sec); });
       c.addEventListener("change", e => { const i = e.target.dataset.t; if(i == null) return; const t = ler(chave(id)) || []; t[i].feita = e.target.checked; gravar(chave(id), t); desenharLista(sec); });
       c.addEventListener("click", e => { const i = e.target.dataset.apagar; if(i == null) return; const t = ler(chave(id)) || []; t.splice(i, 1); gravar(chave(id), t); desenharLista(sec); });
     }
     sec.appendChild(c);
   }
   function desenharLista(sec){
-    const t = ler(chave(sec.dataset.bloco)) || [];
-    sec.querySelector(".tarefas").innerHTML = t.length ? t.map((x, i) => `<li class="${x.feita ? "feita" : ""}"><input type="checkbox" data-t="${i}" ${x.feita ? "checked" : ""} aria-label="Feito"><span>${esc(x.texto)}</span><button class="x" type="button" data-apagar="${i}" aria-label="Apagar">×</button></li>`).join("")
+    const t = ler(chave(sec.dataset.bloco)) || [], hoje = iso(new Date());
+    const ordem = t.map((x, i) => [x, i]).sort((a, b) => (a[0].feita - b[0].feita) || (a[0].prazo || "9").localeCompare(b[0].prazo || "9") || a[1] - b[1]);
+    const selo = p => { if(!p) return ""; const n = Math.round((new Date(p + "T12:00:00") - new Date(hoje + "T12:00:00")) / 864e5);
+      return `<span class="prazo-selo${n <= 3 ? " perto" : ""}">${n < 0 ? "prova passou" : n === 0 ? "prova hoje" : n === 1 ? "prova amanhã" : `prova em ${n} dias`}</span>`; };
+    sec.querySelector(".tarefas").innerHTML = t.length ? ordem.map(([x, i]) => `<li class="${x.feita ? "feita" : ""}"><input type="checkbox" data-t="${i}" ${x.feita ? "checked" : ""} aria-label="Feito"><span>${esc(x.texto)}</span>${x.feita ? "" : selo(x.prazo)}<button class="x" type="button" data-apagar="${i}" aria-label="Apagar">×</button></li>`).join("")
       : `<li><span class="vazio">Nada anotado.</span></li>`;
   }
 
   /* ---------- arrumação do Início (fica salva neste computador) ---------- */
-  const PADRAO = { colunas: 2, cols: [["fila", "legendas", "gravar", "pessoal"], ["estudio", "notas", "estudar"], []], ocultos: [], titulos: {}, extras: [] };
+  const PADRAO = { colunas: 2, cols: [["fila", "legendas", "gravar", "pessoal"], ["estudio", "habitos", "estudar", "notas"], []], ocultos: [], titulos: {}, extras: [] };
   let layout = Object.assign(JSON.parse(JSON.stringify(PADRAO)), ler("painel-layout") || {});
   const salvarLayout = () => gravar("painel-layout", layout);
   const grade = $("grade"), reserva = $("reserva");
@@ -559,14 +631,14 @@
     $("ola").textContent = (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + ", Aline";
     const dt = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
     $("hoje").textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
-    desenharFila(); desenharEstudio(); desenharLegendas(); desenharGravar();
+    desenharHoje(); desenharFila(); desenharEstudio(); desenharLegendas(); desenharGravar(); desenharHabitos();
     todos().forEach(sec => { if(sec.dataset.tipo === "lista") desenharLista(sec); });
   }
   arrumar();
   // os sites dentro do painel guardam os dados no mesmo endereço; quando mudam, o Início se atualiza
   window.addEventListener("storage", e => {
-    if(document.body.dataset.aba !== "inicio" || !/fila|estudio|tarefas|estudar|painel-bloco/.test(e.key || "")) return;
-    desenharFila(); desenharEstudio(); desenharLegendas(); desenharGravar();
+    if(document.body.dataset.aba !== "inicio" || !/fila|estudio|tarefas|estudar|painel-bloco|habitos/.test(e.key || "")) return;
+    desenharHoje(); desenharFila(); desenharEstudio(); desenharLegendas(); desenharGravar(); desenharHabitos();
     todos().forEach(sec => { if(sec.dataset.tipo === "lista") desenharLista(sec); });
   });
 
