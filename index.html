@@ -100,6 +100,9 @@
   .bloco.colorido{background:color-mix(in srgb,var(--b) 13%,var(--cartao));border-color:color-mix(in srgb,var(--b) 22%,var(--cartao))}
   .bloco.cheio{background:var(--b);border-color:transparent;color:var(--bt)}
   .bloco.cheio .apagado,.bloco.cheio .b-dir{color:var(--bt);opacity:.85}
+  .bloco.cheio{--tinta:var(--bt);--apagado:color-mix(in srgb,var(--bt) 78%,transparent);--linha:color-mix(in srgb,var(--bt) 28%,transparent);--suave:color-mix(in srgb,var(--bt) 16%,transparent)}
+  body:not(.escuro) .bloco.cheio .ev .c,body:not(.escuro) .bloco.cheio .chip{--tinta:#2b1a28;--apagado:#6b5a78}
+  body:not(.escuro) .bloco.cheio:not(.dia-escuro) .ev .c:not(.hab){background:color-mix(in srgb,#fff 86%,var(--b))}
   @media (hover:hover) and (pointer:fine){ .bloco:hover{box-shadow:0 10px 30px rgb(60 40 110 / .10)} body.escuro .bloco:hover{box-shadow:0 10px 30px rgb(0 0 0 / .35)} }
   .bloco.surge{animation:entra .55s var(--sai) both;animation-delay:calc(var(--i,0) * 45ms)}
   @keyframes entra{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
