@@ -112,7 +112,7 @@
   .b-dir{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;row-gap:4px;min-width:0;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--apagado);white-space:nowrap}
   .b-dir a,.b-dir button.link{border:0;background:none;color:var(--acento);font-weight:800;cursor:pointer;padding:2px 0;text-decoration:none}
   .bloco.cheio .b-dir button.link{color:#fff}
-  .ctrl{display:none;gap:4px;flex:none}
+  .ctrl{display:none;gap:4px;position:absolute;top:8px;right:8px;z-index:4;padding:4px;border-radius:12px;background:var(--cartao);box-shadow:0 4px 14px rgb(60 40 110 / .18)}
   .editando .ctrl{display:flex}
   .ctrl button{width:28px;height:28px;border:0;border-radius:9px;background:var(--suave);color:var(--tinta);cursor:pointer;display:grid;place-items:center;transition:transform .16s var(--sai)}
   .ctrl button:active{transform:scale(.9)}
@@ -164,11 +164,8 @@
   /* Seu dia */
   .bloco.dia-escuro{--tinta:var(--dia-texto);--apagado:var(--dia-apagado);--linha:#3d3352;--suave:var(--dia-2);background:color-mix(in srgb,var(--b) 14%,var(--dia));border-color:transparent;color:var(--dia-texto)}
   .bloco[data-bloco="dia"]{min-height:calc(100vh - 110px)}
-  body:not(.editando) .bloco[data-bloco="dia"] .b-topo h2,body:not(.editando) .bloco[data-bloco="dia"] .b-ic:not(.emoji){display:none}
+  .bloco[data-bloco="dia"] .b-topo h2,.bloco[data-bloco="dia"] .b-ic:not(.emoji){display:none}
   .bloco[data-bloco="dia"] .b-dir{margin-left:0;flex:1 1 200px;justify-content:space-between}
-  body.editando .b-dir{order:3;flex:1 1 100%;margin-left:0;justify-content:flex-start}
-  body.editando .bloco[data-bloco="dia"] .b-dir{justify-content:space-between}
-  body.editando .ctrl{margin-left:auto}
   .seg{display:flex;background:var(--suave);border-radius:99px;padding:3px}
   .seg button{border:0;background:none;padding:5px 12px;border-radius:99px;font-weight:800;font-size:13px;color:var(--apagado);cursor:pointer;transition:background-color .25s var(--sai),color .2s ease}
   .seg button[aria-pressed="true"]{background:var(--acento-claro);color:#241a3a}
