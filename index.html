@@ -98,26 +98,26 @@
 
   .bloco{--b:var(--acento);align-self:start;margin-bottom:14px;background:var(--cartao);border:1px solid var(--linha);border-radius:22px;padding:14px 16px 16px;min-width:0;position:relative;display:flex;flex-direction:column;box-shadow:var(--sombra);transition:box-shadow .25s ease,transform .25s var(--sai),background-color .3s ease,border-color .3s ease}
   .bloco.colorido{background:color-mix(in srgb,var(--b) 13%,var(--cartao));border-color:color-mix(in srgb,var(--b) 22%,var(--cartao))}
-  .bloco.cheio{background:var(--b);border-color:transparent;color:#fff}
-  .bloco.cheio .apagado,.bloco.cheio .b-dir{color:rgb(255 255 255 / .8)}
+  .bloco.cheio{background:var(--b);border-color:transparent;color:var(--bt)}
+  .bloco.cheio .apagado,.bloco.cheio .b-dir{color:var(--bt);opacity:.85}
   @media (hover:hover) and (pointer:fine){ .bloco:hover{box-shadow:0 10px 30px rgb(60 40 110 / .10)} body.escuro .bloco:hover{box-shadow:0 10px 30px rgb(0 0 0 / .35)} }
   .bloco.surge{animation:entra .55s var(--sai) both;animation-delay:calc(var(--i,0) * 45ms)}
   @keyframes entra{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
   @keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
-  .b-topo{display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:grab;user-select:none;touch-action:none;min-height:26px}
+  .b-topo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:10px;cursor:grab;user-select:none;touch-action:none;min-height:26px}
   .b-ic{flex:none;display:grid;place-items:center;width:10px;height:10px;border-radius:4px;background:var(--b);font-size:15px;line-height:1}
   .b-ic.emoji{width:26px;height:26px;border-radius:9px;background:color-mix(in srgb,var(--b) 18%,transparent)}
   .bloco.cheio .b-ic{background:rgb(255 255 255 / .9)} .bloco.cheio .b-ic.emoji{background:rgb(255 255 255 / .22)}
-  .b-topo h2{margin:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .b-dir{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--apagado);white-space:nowrap}
+  .b-topo h2{margin:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+  .b-dir{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;row-gap:4px;min-width:0;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--apagado);white-space:nowrap}
   .b-dir a,.b-dir button.link{border:0;background:none;color:var(--acento);font-weight:800;cursor:pointer;padding:2px 0;text-decoration:none}
   .bloco.cheio .b-dir button.link{color:#fff}
-  .ctrl{display:none;gap:4px}
+  .ctrl{display:none;gap:4px;flex:none}
   .editando .ctrl{display:flex}
   .ctrl button{width:28px;height:28px;border:0;border-radius:9px;background:var(--suave);color:var(--tinta);cursor:pointer;display:grid;place-items:center;transition:transform .16s var(--sai)}
   .ctrl button:active{transform:scale(.9)}
   .b-corpo{min-height:0;flex:1}
-  .bloco.alto .b-corpo{overflow:auto}
+  .bloco.alto .b-corpo{display:flex;flex-direction:column}
   .alca{display:none;position:absolute;right:6px;bottom:6px;width:18px;height:18px;cursor:nwse-resize;border-right:3px solid var(--acento-claro);border-bottom:3px solid var(--acento-claro);border-radius:0 0 8px 0}
   .editando .alca{display:block}
   .editando .bloco{outline:2px dashed var(--acento-claro);outline-offset:-2px}
@@ -159,14 +159,16 @@
   .nova button:active{transform:scale(.96)}
   textarea.nota{width:100%;min-height:120px;resize:vertical;font:inherit;line-height:1.5;padding:10px 12px;border:0;border-radius:14px;background:#fffbe9;color:#4a3f20;display:block}
   body.escuro textarea.nota{background:#2d2a1c;color:#f3e7b8}
-  .bloco.alto textarea.nota{height:calc(100% - 4px);resize:none}
+  .bloco.alto textarea.nota{flex:1;resize:none}
 
   /* Seu dia */
-  .bloco.dia-escuro{--tinta:var(--dia-texto);--apagado:var(--dia-apagado);--linha:#3d3352;--suave:var(--dia-2);background:var(--dia);border-color:transparent;color:var(--dia-texto)}
+  .bloco.dia-escuro{--tinta:var(--dia-texto);--apagado:var(--dia-apagado);--linha:#3d3352;--suave:var(--dia-2);background:color-mix(in srgb,var(--b) 14%,var(--dia));border-color:transparent;color:var(--dia-texto)}
   .bloco[data-bloco="dia"]{min-height:calc(100vh - 110px)}
   body:not(.editando) .bloco[data-bloco="dia"] .b-topo h2,body:not(.editando) .bloco[data-bloco="dia"] .b-ic:not(.emoji){display:none}
-  .bloco[data-bloco="dia"] .b-dir{margin-left:0;flex:1;justify-content:space-between}
-  body.editando .bloco[data-bloco="dia"] .b-dir{margin-left:auto;flex:none}
+  .bloco[data-bloco="dia"] .b-dir{margin-left:0;flex:1 1 200px;justify-content:space-between}
+  body.editando .b-dir{order:3;flex:1 1 100%;margin-left:0;justify-content:flex-start}
+  body.editando .bloco[data-bloco="dia"] .b-dir{justify-content:space-between}
+  body.editando .ctrl{margin-left:auto}
   .seg{display:flex;background:var(--suave);border-radius:99px;padding:3px}
   .seg button{border:0;background:none;padding:5px 12px;border-radius:99px;font-weight:800;font-size:13px;color:var(--apagado);cursor:pointer;transition:background-color .25s var(--sai),color .2s ease}
   .seg button[aria-pressed="true"]{background:var(--acento-claro);color:#241a3a}
@@ -203,9 +205,14 @@
   .amanha p span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* Vai ao ar hoje */
-  .bloco[data-bloco="video"].padrao{background:var(--rosa);border-color:transparent;color:#3b0a1d}
-  .bloco[data-bloco="video"].padrao .b-dir,.bloco[data-bloco="video"].padrao .apagado{color:#6b1d3a}
-  .bloco[data-bloco="video"].padrao .b-ic{background:#3b0a1d}
+  .bloco[data-bloco="video"].padrao{background:var(--b);border-color:transparent;color:var(--bt)}
+  .bloco[data-bloco="video"].padrao .b-dir,.bloco[data-bloco="video"].padrao .apagado{color:var(--bt);opacity:.85}
+  .bloco[data-bloco="video"].padrao .b-ic{background:var(--bt)}
+  .bloco{container-type:inline-size}
+  @container (max-width:440px){ .capa{width:58px;height:86px} .vd{gap:10px} .vd h3{font-size:21px} .vd-acoes .falta{margin-left:0;flex-basis:100%} }
+  @container (max-width:700px){ .igw{grid-template-columns:1fr} .temas{max-height:140px} }
+  @container (max-width:520px){ .dias7{grid-template-columns:repeat(4,minmax(0,1fr))} .nums{flex-wrap:wrap} .num{flex:1 1 90px} }
+  .bloco.alto .b-corpo{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 30%,transparent) transparent;padding-right:2px}
   .vd{display:flex;gap:14px;min-width:0}
   .capa{flex:none;width:84px;height:124px;border-radius:14px;background:#3b0a1d center/cover;display:grid;place-items:center;color:#ff9fbe;overflow:hidden}
   .capa svg{width:26px;height:26px;animation:respira 2.6s ease-in-out infinite}
@@ -675,8 +682,10 @@
   function vestir(s, c){
     const id = s.dataset.bloco;
     s.style.setProperty("--b", c.cor);
+    const rgb = (c.cor.match(/[0-9a-f]{2}/gi) || ["88","88","88"]).map(x => parseInt(x, 16) / 255), lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    s.style.setProperty("--bt", lum > 0.55 ? "#2b1a28" : "#ffffff");
     s.style.gridColumn = "span " + Math.max(2, Math.min(12, c.w));
-    s.style.height = c.h ? c.h + "px" : "";
+    s.style.minHeight = c.h ? c.h + "px" : "";
     s.classList.toggle("alto", !!c.h);
     s.classList.toggle("colorido", c.fundo === "colorido");
     s.classList.toggle("cheio", c.fundo === "cheio");
@@ -1093,7 +1102,7 @@
       <label>Cor</label><div class="op">${CORES.map(([h, n]) => `<button type="button" class="bola" style="--c:${h}" data-bcor="${h}" aria-pressed="${c.cor === h}" title="${n}" aria-label="${n}"></button>`).join("")}</div>
       <label>Fundo</label><div class="op"><button type="button" data-fundo="" aria-pressed="${!c.fundo}">${id === "dia" || id === "video" ? "Original" : "Branco"}</button><button type="button" data-fundo="colorido" aria-pressed="${c.fundo === "colorido"}">Clarinho</button><button type="button" data-fundo="cheio" aria-pressed="${c.fundo === "cheio"}">Cor forte</button></div>
       <label>Largura</label><div class="op">${LARGURAS.map(([w, n]) => `<button type="button" data-larg="${w}" aria-pressed="${c.w === w}">${n}</button>`).join("")}</div>
-      <label>Altura</label><div class="op"><button type="button" data-alt="0" aria-pressed="${!c.h}">Automática</button>${[240, 360, 480, 640].map(h => `<button type="button" data-alt="${h}" aria-pressed="${c.h === h}">${h}</button>`).join("")}</div>
+      <label>Altura mínima</label><div class="op"><button type="button" data-alt="0" aria-pressed="${!c.h}">Do conteúdo</button>${[[300, "Média"], [480, "Alta"], [680, "Bem alta"]].map(([h, n]) => `<button type="button" data-alt="${h}" aria-pressed="${c.h === h}">${n}</button>`).join("")}</div>
       ${ops.length ? `<label>O que aparece</label>${ops.map(([k, n]) => `<label class="marcar"><input type="checkbox" data-opc="${k}" ${c.opc[k] ? "checked" : ""}> ${n}</label>`).join("")}` : ""}
       ${extra}
       <p class="dica">Também dá para arrastar pelo título e puxar o canto de baixo do bloco.</p>
@@ -1156,7 +1165,7 @@
       a.vaga = document.createElement("div"); a.vaga.className = "vaga";
       a.vaga.style.gridColumn = a.sec.style.gridColumn; a.vaga.style.gridRowEnd = a.sec.style.gridRowEnd; a.vaga.style.height = r.height + "px";
       grade.insertBefore(a.vaga, a.sec);
-      a.sec.style.width = r.width + "px"; a.sec.style.height = r.height + "px"; a.sec.style.left = r.left + "px"; a.sec.style.top = r.top + "px";
+      a.sec.style.width = r.width + "px"; a.sec.style.height = r.height + "px"; a.sec.style.minHeight = ""; a.sec.style.left = r.left + "px"; a.sec.style.top = r.top + "px";
       a.sec.classList.add("arrastando"); document.body.classList.add("arrastando-algo");
       a.ativo = true;
     }
@@ -1192,15 +1201,21 @@
   function iniciarTamanho(e, s){
     e.preventDefault();
     const r = s.getBoundingClientRect(), g = grade.getBoundingClientRect();
-    tamanho = { s, id: s.dataset.bloco, x0: r.left, y0: r.top, col: (g.width + 14) / 12, w: conf(s.dataset.bloco).w, h: Math.round(r.height) };
+    tamanho = { s, id: s.dataset.bloco, x0: r.left, y0: r.top, ys: e.clientY, col: (g.width + 14) / 12, w: conf(s.dataset.bloco).w, h0: conf(s.dataset.bloco).h, h: Math.round(r.height), alt: false };
     e.target.setPointerCapture(e.pointerId); document.body.classList.add("arrastando-algo");
   }
   function moverTamanho(e){
     const t = tamanho, w = Math.max(2, Math.min(12, Math.round((e.clientX - t.x0 + 14) / t.col))), h = Math.max(120, Math.round((e.clientY - t.y0) / 8) * 8);
     if(w !== t.w){ t.w = w; flip(() => { t.s.style.gridColumn = "span " + w; }); }
-    t.h = h; t.s.style.height = h + "px"; t.s.classList.add("alto");
+    if(!t.alt && Math.abs(e.clientY - t.ys) < 14) return;
+    t.alt = true; t.h = h; t.s.style.minHeight = h + "px"; t.s.classList.add("alto");
   }
-  function fimTamanho(){ const t = tamanho; tamanho = null; document.body.classList.remove("arrastando-algo"); mudarConf(t.id, { w: t.w, h: t.h }); desenhar(t.id); }
+  function fimTamanho(){
+    const t = tamanho; tamanho = null; document.body.classList.remove("arrastando-algo");
+    let h = t.alt ? t.h : t.h0;
+    if(t.alt){ const s = t.s, antes = s.style.minHeight; s.style.minHeight = ""; s.classList.remove("alto"); const nat = s.getBoundingClientRect().height; s.style.minHeight = antes; if(h <= nat + 20) h = 0; }
+    mudarConf(t.id, { w: t.w, h }); desenhar(t.id); medir(t.s);
+  }
   grade.addEventListener("dblclick", e => { const a = e.target.closest(".alca"); if(!a) return; const id = a.closest("[data-bloco]").dataset.bloco; flip(() => { mudarConf(id, { h: 0 }); desenhar(id); }); toast("Altura automática."); });
 
   /* ================= busca geral ================= */
