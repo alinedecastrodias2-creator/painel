@@ -118,7 +118,7 @@
   .selo.gravar{background:#ffe0ec;color:#c8346a} .selo.editar{background:#ffefd6;color:#c27400} .selo.postar{background:#d4f1ed;color:#1f7d72}
   .vazio{color:var(--suave);font-size:15px;line-height:1.5;margin:0}
   .vazio a,.vazio button{color:var(--escuro);font:inherit;font-weight:600;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
-  .etapas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:18px}
+  .etapas{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-bottom:18px}
   .etapa{background:#eef8f6;border-radius:14px;padding:12px 10px}
   .etapa b{display:block;font-size:30px;font-weight:800;line-height:1;letter-spacing:-.03em}
   .etapa span{font-size:12.5px;color:var(--suave);line-height:1.25;display:block;margin-top:4px}
@@ -138,13 +138,13 @@
   .bloco.habitos{--b:#2fae6b}
   .prazo-selo{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap;background:#eee8f6;color:var(--suave)}
   .prazo-selo.perto{background:#ffe0ec;color:#c8346a}
-  .nova .prazo{width:auto;flex:none}
+  .nova .prazo{flex:1 1 140px;color:var(--suave)}
   .tarefas .x{margin-left:auto;border:0;background:none;color:#a596b8;font-size:18px;cursor:pointer;line-height:1}
-  .nova{display:flex;gap:8px}
-  .nova input{flex:1;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--linha);border-radius:12px;background:#faf8fd}
-  .nova button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:0 16px;background:var(--escuro);color:#fff;cursor:pointer}
+  .nova{display:flex;flex-wrap:wrap;gap:8px}
+  .nova input{flex:1 1 170px;min-width:0;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--linha);border-radius:12px;background:#faf8fd}
+  .nova button{flex:none;min-height:44px;font:inherit;font-weight:600;border:0;border-radius:12px;padding:0 16px;background:var(--escuro);color:#fff;cursor:pointer}
   @media (max-width:980px){.grade{grid-template-columns:1fr}}
-  @media (max-width:760px){.marca,.ferramentas a.extra{display:none} .aba{padding:0 10px;font-size:14px} .etapas{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:760px){.marca,.ferramentas a.extra{display:none} .aba{padding:0 10px;font-size:14px}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
