@@ -606,7 +606,7 @@
   /* ================= janelinha ================= */
   let popAncora = null;
   function abrirPop(anc, html){
-    const p = $("pop"); p.innerHTML = html; p.hidden = false; popAncora = anc;
+    const p = $("pop"); p.onclick = null; p.onchange = null; p.innerHTML = html; p.hidden = false; popAncora = anc;
     const r = anc.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
     let x = r.left, y = r.bottom + 8;
     if(x + w > innerWidth - 12) x = innerWidth - w - 12;
@@ -1116,7 +1116,7 @@
       <div class="acoes"><button type="button" class="perigo" data-pop-esconder>${extraDe(id) ? "Apagar bloco" : "Esconder bloco"}</button><button type="button" class="salvar" data-fechar>Pronto</button></div>`);
     const p = $("pop"), mexe = (dados, redesenhar = true) => { mudarConf(id, dados); if(redesenhar){ desenhar(id); } };
     p.querySelector("#bl-nome").addEventListener("input", e => { const v = e.target.value.trim(); const ex = extraDe(id); if(ex && v) ex.titulo = v; mexe({ titulo: DEF[id] && v === DEF[id].nome ? "" : v }); desenharEscondidos(); });
-    p.addEventListener("click", e => {
+    p.onclick = e => {
       const b = e.target.closest("button"); if(!b || b.hasAttribute("data-fechar")) return;
       const grupo = b.parentElement; const marca = () => { grupo.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); };
       if(b.dataset.icone != null){ marca(); mexe({ icone: b.dataset.icone }); }
@@ -1127,13 +1127,13 @@
       else if(b.dataset.quantas){ marca(); mexe({ opc: Object.assign({}, conf(id).opc, { quantas: b.dataset.quantas === "todas" ? "todas" : +b.dataset.quantas }) }); }
       else if(b.dataset.cmodo){ mexe({ opc: Object.assign({}, conf(id).opc, { modo: b.dataset.cmodo }) }); janelaBloco(anc, id); }
       else if(b.hasAttribute("data-pop-esconder")){ esconder(id, b); }
-    });
-    p.addEventListener("change", e => {
+    };
+    p.onchange = e => {
       const el = e.target;
       if(el.dataset.opc){ mexe({ opc: Object.assign({}, conf(id).opc, { [el.dataset.opc]: el.checked }) }); }
       if(el.id === "c-data") mexe({ opc: Object.assign({}, conf(id).opc, { data: el.value }) });
       if(el.id === "c-at" || el.id === "c-meta") mexe({ opc: Object.assign({}, conf(id).opc, { [el.id === "c-at" ? "atual" : "meta"]: +el.value || 0 }) });
-    });
+    };
   }
 
   // animação de troca de lugar: cada bloco desliza da posição antiga para a nova
