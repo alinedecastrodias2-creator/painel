@@ -661,7 +661,7 @@
   const conf = id => {
     const d = DEF[id] || { nome: (extraDe(id) || {}).titulo || "Bloco", w: (extraDe(id) || {}).tipo === "contador" ? 3 : 4, cor: "#8c6cf2", tipo: (extraDe(id) || {}).tipo, opc: {} };
     const b = layout.blocos[id] || {};
-    return { nome: b.titulo || (extraDe(id) || {}).titulo || d.nome, w: b.w || d.w, h: b.h || 0, cor: b.cor || d.cor, icone: b.icone || "", fundo: b.fundo || "", tipo: d.tipo || (extraDe(id) || {}).tipo, opc: Object.assign({}, d.opc, b.opc || {}) };
+    return { nome: b.titulo || (extraDe(id) || {}).titulo || d.nome, w: b.w || d.w, x: b.x || 0, h: b.h || 0, cor: b.cor || d.cor, icone: b.icone || "", fundo: b.fundo || "", tipo: d.tipo || (extraDe(id) || {}).tipo, opc: Object.assign({}, d.opc, b.opc || {}) };
   };
   const mudarConf = (id, dados) => { layout.blocos[id] = Object.assign({}, layout.blocos[id] || {}, dados); salvarLayout(); };
   const blocoDe = id => grade.querySelector(`[data-bloco="${CSS.escape(id)}"]`);
@@ -681,7 +681,7 @@
     s.style.setProperty("--b", c.cor);
     const rgb = (c.cor.match(/[0-9a-f]{2}/gi) || ["88","88","88"]).map(x => parseInt(x, 16) / 255), lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
     s.style.setProperty("--bt", lum > 0.55 ? "#2b1a28" : "#ffffff");
-    s.style.gridColumn = "span " + Math.max(2, Math.min(12, c.w));
+    s.style.gridColumn = coluna(c.x, c.w);
     s.style.minHeight = c.h ? c.h + "px" : "";
     s.classList.toggle("alto", !!c.h);
     s.classList.toggle("colorido", c.fundo === "colorido");
@@ -690,6 +690,15 @@
     s.classList.toggle("padrao", id === "video" && !c.fundo);
     const ic = s.querySelector(".b-ic"); ic.textContent = c.icone; ic.classList.toggle("emoji", !!c.icone);
     const h = s.querySelector("[data-titulo]"); if(document.activeElement !== h) h.textContent = c.nome;
+  }
+  // cada bloco guarda a coluna onde começa, para ficar sempre no mesmo lugar
+  function coluna(x, w){ w = Math.max(2, Math.min(12, w)); return x ? Math.max(1, Math.min(x, 13 - w)) + " / span " + w : "span " + w; }
+  const largCol = () => (grade.getBoundingClientRect().width + 14) / 12;
+  const colunaDe = el => Math.round((el.getBoundingClientRect().left - grade.getBoundingClientRect().left) / largCol()) + 1;
+  function fixarColunas(){
+    if(!grade.getBoundingClientRect().width) return;
+    [...grade.children].forEach(s => { const id = s.dataset.bloco; if(!id || s.classList.contains("arrastando")) return; layout.blocos[id] = Object.assign({}, layout.blocos[id] || {}, { x: colunaDe(s) }); });
+    salvarLayout();
   }
   // grade em "tijolos": cada bloco ocupa só a altura que precisa
   const ro = new ResizeObserver(lista => lista.forEach(en => medir(en.target)));
@@ -1032,12 +1041,13 @@
 
   /* ================= Personalizar ================= */
   function editar(sim){
+    if(sim && grade.children.length) fixarColunas();
     editando = sim;
     document.body.classList.toggle("editando", sim);
     $("t-inicio").classList.toggle("editando", sim);
     $("personalizar").textContent = sim ? "Pronto" : "Personalizar";
     arrumar();
-    if(sim) desenhar("fim");
+    if(sim) desenhar("fim"); else fixarColunas();
     fecharPop();
   }
   $("personalizar").addEventListener("click", () => editar(!editando));
@@ -1168,6 +1178,8 @@
     }
     a.sec.style.left = (e.clientX - a.dx) + "px"; a.sec.style.top = (e.clientY - a.dy) + "px";
     const sob = document.elementFromPoint(e.clientX, e.clientY), alvo = sob && sob.closest("#grade > .bloco");
+    const w = conf(a.sec.dataset.bloco).w, col = Math.max(1, Math.min(13 - Math.min(12, w), Math.round((e.clientX - a.dx - grade.getBoundingClientRect().left) / largCol()) + 1));
+    if(col !== a.col){ a.col = col; flip(() => { a.vaga.style.gridColumn = coluna(col, w); }); }
     if(!alvo || alvo === a.sec) return;
     const r = alvo.getBoundingClientRect(), antes = (e.clientX - r.left) / r.width + (e.clientY - r.top) / r.height < 1;
     const ref = antes ? alvo : alvo.nextElementSibling;
@@ -1181,6 +1193,7 @@
     const a = arraste; arraste = null;
     if(!a.ativo) return;
     const alvoR = a.vaga.getBoundingClientRect(), r = a.sec.getBoundingClientRect();
+    if(a.col) layout.blocos[a.sec.dataset.bloco] = Object.assign({}, layout.blocos[a.sec.dataset.bloco] || {}, { x: a.col });
     grade.insertBefore(a.sec, a.vaga); a.vaga.remove();
     a.sec.classList.remove("arrastando"); ["width", "height", "left", "top"].forEach(p => a.sec.style[p] = "");
     vestir(a.sec, conf(a.sec.dataset.bloco)); medir(a.sec);
@@ -1203,7 +1216,7 @@
   }
   function moverTamanho(e){
     const t = tamanho, w = Math.max(2, Math.min(12, Math.round((e.clientX - t.x0 + 14) / t.col))), h = Math.max(120, Math.round((e.clientY - t.y0) / 8) * 8);
-    if(w !== t.w){ t.w = w; flip(() => { t.s.style.gridColumn = "span " + w; }); }
+    if(w !== t.w){ t.w = w; flip(() => { t.s.style.gridColumn = coluna(conf(t.id).x, w); }); }
     if(!t.alt && Math.abs(e.clientY - t.ys) < 14) return;
     t.alt = true; t.h = h; t.s.style.minHeight = h + "px"; t.s.classList.add("alto");
   }
