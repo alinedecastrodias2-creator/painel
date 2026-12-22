@@ -30,6 +30,8 @@
   };
   const partes = location.hash.slice(1).split("&"), auto = partes.includes("auto");
   const qual = LIGA[partes[0]];
+  // aberta sozinha por uma versão antiga: fecha na hora
+  if(auto){ try{ window.close(); }catch(e){} document.documentElement.innerHTML = ""; return; }
   // aberta sozinha pelo Claude: fica pequena no canto da tela
   if(auto){ try{ window.resizeTo(340, 170); window.moveTo(screen.availWidth - 350, screen.availHeight - (partes[0] === "fila" ? 360 : 180)); }catch(e){} }
   const $ = id => document.getElementById(id);

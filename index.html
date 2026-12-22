@@ -1308,8 +1308,7 @@
       }
     }
     ola(); setInterval(ola, 15000);
-    setTimeout(abrir, 9500);
-    document.addEventListener("pointerdown", abrir, true);
+    void abrir; // desligado: não abre mais páginas sozinho
   })();
 
   let inicial = location.hash.slice(1);
