@@ -317,6 +317,10 @@
   .agua-aviso .copo{width:46px;height:62px}
   .agua-aviso b{display:block;font-family:Fredoka;font-weight:600;font-size:20px;line-height:1.15}
   .agua-aviso .ag-bt{margin-top:9px}
+  /* janelinha que fica por cima dos outros programas */
+  body.jan{margin:0;height:100vh;overflow:hidden;background:var(--cartao);display:block}
+  .jan .agua-aviso{position:static;width:auto;height:100vh;box-sizing:border-box;border:0;border-radius:0;box-shadow:none;animation:none;transition:background-color .3s}
+  .jan .agua-aviso.pede{background:color-mix(in srgb,#4d9cff 20%,var(--cartao))}
 
   .contador .n{display:block;font-size:58px;font-weight:600;line-height:1}
   .contador .sub{font-weight:800}
@@ -1066,7 +1070,43 @@
   // ----- Água -----
   const AGUA_PADRAO = { meta: 2000, copo: 250, cada: 60, de: "08:00", ate: "22:00", avisar: true, som: true, dias: {}, ultimo: 0 };
   const lerAgua = () => Object.assign({}, AGUA_PADRAO, ler("painel-agua") || {});
-  const gravarAgua = a => gravar("painel-agua", a);
+  const gravarAgua = a => { gravar("painel-agua", a); desenharJan(); };
+  // ----- janelinha da água: fica por cima dos outros programas enquanto o painel estiver aberto -----
+  let jan = null, janAntes = "";
+  const janAberta = () => !!jan && !jan.closed;
+  const pedindoAgua = a => !!a.pedindo && dataDe(a.pedindo) === hoje() && (a.dias[hoje()] || 0) < a.meta;
+  const dataDe = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  function proximoAviso(a){
+    if((a.dias[hoje()] || 0) >= a.meta) return "Meta de hoje batida!";
+    if(!a.avisar) return "Avisos desligados";
+    const ms = Math.max(Date.now(), (a.ultimo || Date.now()) + a.cada * 60000), d = new Date(ms), hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    return "Próximo aviso às " + (dataDe(ms) !== hoje() || hm > a.ate || hm < a.de ? a.de : hm);
+  }
+  function desenharJan(){
+    if(!janAberta()) return;
+    const a = lerAgua(), t = a.dias[hoje()] || 0, pede = pedindoAgua(a), tema = document.documentElement;
+    [...tema.attributes].forEach(x => jan.document.documentElement.setAttribute(x.name, x.value));
+    const html = `<div class="agua-aviso${pede ? " pede" : ""}" role="${pede ? "alert" : "group"}">${copoSvg(a.meta ? t / a.meta : 0, "cp3")}<div style="min-width:0"><b>${pede ? "Beba água" : proximoAviso(a)}</b><span class="apagado">Você tomou ${ml(t)} de ${ml(a.meta)}.</span><div class="ag-bt"><button type="button" class="mais" data-bebi>Bebi ${ml(a.copo)}</button>${pede ? `<button type="button" data-depois>Agora não</button>` : ""}</div></div></div>`;
+    if(html !== janAntes){ janAntes = html; jan.document.body.innerHTML = html; }
+    jan.document.title = pede ? "Beba água" : "Água";
+  }
+  async function abrirJan(){
+    if(janAberta()){ jan.close(); return; }
+    try{ jan = await documentPictureInPicture.requestWindow({ width: 360, height: 177 }); }
+    catch(e){ jan = null; toast("O Chrome não deixou abrir a janelinha. Tente de novo."); return; }
+    const d = jan.document; d.documentElement.lang = "pt-BR"; d.body.className = "jan"; janAntes = "";
+    document.querySelectorAll('style, link[rel="stylesheet"]').forEach(x => d.head.append(d.importNode(x, true)));
+    d.addEventListener("click", e => {
+      const b = e.target.closest("button"); if(!b) return;
+      acordarSom(); const a = lerAgua();
+      if(b.hasAttribute("data-bebi")) porAgua((a.dias[hoje()] || 0) + a.copo); else { a.pedindo = 0; gravarAgua(a); }
+    });
+    jan.addEventListener("pagehide", () => { jan = null; desenhar("agua"); });
+    // a altura pedida inclui a barra do Chrome, que muda de um computador para outro
+    const falta = 122 - jan.innerHeight; if(falta > 0) try{ jan.resizeBy(0, falta); }catch(e){}
+    desenharJan(); desenhar("agua");
+  }
+  addEventListener("storage", e => { if(e.key === "painel-agua") desenharJan(); });
   const ml = n => Math.round(n).toLocaleString("pt-BR") + " ml";
   let nivelAgua = 0;
   const copoSvg = (p, id) => `<svg class="copo" viewBox="0 0 78 104" aria-hidden="true"><defs><clipPath id="${id}"><path d="M10 6h58l-6.5 86a7 7 0 0 1-7 6.5h-31a7 7 0 0 1-7-6.5z"/></clipPath></defs><g clip-path="url(#${id})"><rect width="78" height="104" fill="currentColor" opacity=".14"/><g class="agua-nivel" style="transform:translateY(${98 - 86 * Math.min(1, p)}px)"><path d="M-4 3q10-6 20 0t20 0 20 0 26 0V110H-4z" fill="currentColor"/></g></g><path d="M10 6h58l-6.5 86a7 7 0 0 1-7 6.5h-31a7 7 0 0 1-7-6.5z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>`;
@@ -1075,7 +1115,9 @@
     dir.innerHTML = `<button type="button" class="link" data-agua-ajustes>Ajustar avisos</button>`;
     if(corpo.contains(document.activeElement) && document.activeElement.hasAttribute("data-agua-ml")) return;
     const per = "Notification" in window ? Notification.permission : "nao";
-    const liga = !a.avisar ? "" : per === "default" ? `<div class="ag-liga"><span style="flex:1 1 150px">Para o aviso aparecer mesmo em outra janela:</span><button type="button" data-agua-permitir>Permitir avisos</button></div>`
+    const temJan = "documentPictureInPicture" in window && innerWidth > 700;
+    const liga = !a.avisar || janAberta() ? "" : temJan ? `<div class="ag-liga"><span style="flex:1 1 150px">Para o aviso aparecer por cima de tudo:</span><button type="button" data-agua-jan>Abrir janelinha</button></div>`
+      : per === "default" ? `<div class="ag-liga"><span style="flex:1 1 150px">Para o aviso aparecer mesmo em outra janela:</span><button type="button" data-agua-permitir>Permitir avisos</button></div>`
       : per === "denied" ? `<div class="ag-liga">O Chrome está bloqueando os avisos. Clique no ícone à esquerda do endereço do site e libere as Notificações.</div>` : "";
     corpo.innerHTML = `<div class="ag">${copoSvg(nivelAgua, "cp1")}<div><b class="n">${Math.round(t).toLocaleString("pt-BR")}</b><span class="sub">de ${ml(a.meta)}</span><span class="sub">${falta ? `faltam ${ml(falta)}` : "meta batida!"}</span></div></div>
       <div class="ag-bt"><button type="button" class="mais" data-agua="${a.copo}">+ ${ml(a.copo)}</button><button type="button" data-agua="${-a.copo}" ${t ? "" : "disabled"}>− ${ml(a.copo)}</button></div>
@@ -1087,7 +1129,7 @@
     const a = lerAgua(), k = hoje(), antes = a.dias[k] || 0, t = Math.max(0, Math.min(20000, Math.round(total) || 0));
     a.dias = Object.assign({}, a.dias, { [k]: t });
     const corte = maisDias(k, -400); Object.keys(a.dias).forEach(d => { if(d < corte) delete a.dias[d]; });
-    if(t > antes){ a.ultimo = Date.now(); $("agua-aviso").hidden = true; }
+    if(t > antes){ a.ultimo = Date.now(); a.pedindo = 0; $("agua-aviso").hidden = true; }
     gravarAgua(a);
     // o hábito de beber água acompanha a meta
     const cruzou = (antes >= a.meta) !== (t >= a.meta);
@@ -1128,6 +1170,8 @@
   }
   function avisarAgua(){
     const a = lerAgua(), t = a.dias[hoje()] || 0, texto = `Você tomou ${ml(t)} de ${ml(a.meta)}.`, tocou = a.som && somAgua();
+    a.pedindo = Date.now(); gravarAgua(a);
+    if(janAberta()) return;
     const cx = $("agua-aviso");
     cx.innerHTML = `${copoSvg(a.meta ? t / a.meta : 0, "cp2")}<div style="min-width:0"><b>Beba água</b><span class="apagado">${texto}</span><div class="ag-bt"><button type="button" class="mais" data-bebi>Bebi ${ml(a.copo)}</button><button type="button" data-depois>Agora não</button></div></div>`;
     cx.hidden = false;
@@ -1138,10 +1182,12 @@
   $("agua-aviso").addEventListener("click", e => {
     const b = e.target.closest("button"); if(!b) return;
     if(b.hasAttribute("data-bebi")){ const a = lerAgua(); porAgua((a.dias[hoje()] || 0) + a.copo); }
+    else { const a = lerAgua(); a.pedindo = 0; gravarAgua(a); }
     $("agua-aviso").hidden = true;
   });
   // confere de tempos em tempos se já é hora; com o painel aberto em duas abas, só uma avisa
   function conferirAgua(){
+    desenharJan();
     const ver = () => {
       const a = lerAgua(), hm = agoraHM(); if(!a.ultimo){ a.ultimo = Date.now(); gravarAgua(a); return; }
       if(!a.avisar || layout.ocultos.includes("agua") || hm < a.de || hm > a.ate || (a.dias[hoje()] || 0) >= a.meta || Date.now() - a.ultimo < a.cada * 60000) return;
@@ -1254,6 +1300,7 @@
     if(b.dataset.hrPoe){ const i = b.dataset.hrPoe, d = b.dataset.d; mudarHora(+i, d, horaSugerida(+i, d)); redesenharHab(); grade.querySelector(`[data-hr="${i}"][data-d="${d}"]`)?.focus(); return; }
     if(b.dataset.agua){ porAgua((lerAgua().dias[hoje()] || 0) + +b.dataset.agua, b); return; }
     if(b.hasAttribute("data-agua-ajustes")){ janelaAgua(b); return; }
+    if(b.hasAttribute("data-agua-jan")){ abrirJan(); return; }
     if(b.hasAttribute("data-agua-permitir")){ try{ await Notification.requestPermission(); }catch(err){} desenhar("agua"); if(Notification.permission === "granted") toast("Avisos ligados."); return; }
     if(b.dataset.ev){ const ev = acharEvento(b.dataset.ev); if(ev) janelaEvento(b, ev); return; }
     if(b.dataset.novoEv){ janelaEvento(b, null, b.dataset.novoEv); return; }
