@@ -14,6 +14,7 @@
   let cache = lsGet(LS_C, {});      // "col:videos" -> {id: data}, "doc:settings/profile" -> data | null
   let fila = lsGet(LS_Q, []);       // mudanças esperando: {id, op, path, data}
   let lastSeen = 0;
+  const inicio = Date.now();
   const ligada = () => Date.now() - lastSeen < 25000;
 
   // ---- canais: janelinha de ponte (canal do navegador) e, se houver, a janela que abriu o painel ----
@@ -170,16 +171,14 @@
   // ---- aviso quando não está ligado ----
   function status() {
     let a = document.getElementById("pe-aviso");
-    if (ligada()) { if (a) a.remove(); return; }
+    if (ligada() || Date.now() - inicio > 12000) { if (a) a.remove(); return; }
     if (!document.body) return;
     if (!a) {
       a = document.createElement("div"); a.id = "pe-aviso";
       a.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#22133f;color:#fff;border-radius:14px;padding:12px 16px;font:14px/1.4 system-ui,'Segoe UI',sans-serif;max-width:560px;box-shadow:0 8px 30px rgb(0 0 0 / .25)";
       document.body.appendChild(a);
     }
-    a.innerHTML = Object.keys(cache).length
-      ? "Mostrando a última cópia. Para atualizar e usar a IA, abra o Meu Estúdio no Claude e clique em <b>Abrir painel</b> (no menu da esquerda)."
-      : "Para ver o Meu Estúdio aqui, abra o Meu Estúdio no Claude e clique em <b>Abrir painel</b> (no menu da esquerda).";
+    a.textContent = "Ligando ao Meu Estúdio do Claude…";
   }
   setTimeout(status, 4000);
 
