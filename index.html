@@ -1291,6 +1291,27 @@
 
   try{ const pres = new BroadcastChannel("painel-presenca"); pres.onmessage = e => { if(e.data === "quem") pres.postMessage("aqui"); if(e.data === "foco") window.focus(); }; }catch(e){}
 
+  /* liga sozinho ao Claude: se a Fila ou o Meu Estúdio não responderem, abre as páginas deles no Claude,
+     e elas abrem a janelinha de ponte sozinhas. Tenta uma vez por site a cada vez que o painel abre. */
+  (function ligarSozinho(){
+    const t0 = Date.now(), visto = { fila: 0, estudio: 0 }, tentou = {}, canais = {};
+    try{ canais.fila = new BroadcastChannel("painel-ponte-fila"); canais.fila.onmessage = e => { if(e.data && /^fila-/.test(e.data.t)) visto.fila = Date.now(); }; }catch(e){}
+    try{ canais.estudio = new BroadcastChannel("painel-ponte-estudio"); canais.estudio.onmessage = e => { if(e.data && /^estudio-(ola-ok|snap|res)$/.test(e.data.t)) visto.estudio = Date.now(); }; }catch(e){}
+    const ola = () => { try{ canais.fila.postMessage({ t: "painel-ola" }); }catch(e){} try{ canais.estudio.postMessage({ t: "estudio-ola" }); }catch(e){} };
+    function abrir(){
+      if(Date.now() - t0 < 9000) return;
+      for(const q of ["fila", "estudio"]){
+        if(tentou[q] || Date.now() - visto[q] < 40000) continue;
+        let w = null; try{ w = window.open(SITES[q].claude, "claude-" + q); }catch(e){}
+        if(!w) return;
+        tentou[q] = Date.now();
+      }
+    }
+    ola(); setInterval(ola, 15000);
+    setTimeout(abrir, 9500);
+    document.addEventListener("pointerdown", abrir, true);
+  })();
+
   let inicial = location.hash.slice(1);
   if(!ABAS.includes(inicial)){ try{ inicial = localStorage.getItem("painel-aba"); }catch(e){} }
   mostrar(inicial || "inicio");

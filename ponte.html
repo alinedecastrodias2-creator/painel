@@ -28,7 +28,10 @@
     fila:    { nome: "Fila do TikTok", origem: "https://6de42661-82a1-480d-a572-f97952186104.frame.claudeusercontent.com", canal: "painel-ponte-fila" },
     estudio: { nome: "Meu Estúdio",    origem: "https://b8d91b39-0172-4485-a395-0c455bc87673.frame.claudeusercontent.com", canal: "painel-ponte-estudio" }
   };
-  const qual = LIGA[location.hash.slice(1)];
+  const partes = location.hash.slice(1).split("&"), auto = partes.includes("auto");
+  const qual = LIGA[partes[0]];
+  // aberta sozinha pelo Claude: fica pequena no canto da tela
+  if(auto){ try{ window.resizeTo(340, 170); window.moveTo(screen.availWidth - 350, screen.availHeight - (partes[0] === "fila" ? 360 : 180)); }catch(e){} }
   const $ = id => document.getElementById(id);
   if(!qual || !window.opener){
     $("titulo").textContent = "Abra pelo Claude";
@@ -56,7 +59,7 @@
     setTimeout(() => { if(achou && !forcar) presenca.postMessage("foco"); else window.open("./", "painel-aline"); }, 700);
   }
   $("abrir").onclick = () => abrirPainel(false);
-  if(qual && window.opener) abrirPainel(false);
+  if(qual && window.opener && !auto) abrirPainel(false);
 })();
 </script>
 </body>
