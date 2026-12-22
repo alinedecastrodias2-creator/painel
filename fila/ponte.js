@@ -14,6 +14,7 @@
   let base = lsGet(LS_CACHE, null) || { exportedAt: null, collections: {} };
   let pedidos = lsGet(LS_PED, []);
   let lastSeen = 0;
+  const inicio = Date.now();
 
   function applyPatch(obj, patch) {
     for (const [k, v] of Object.entries(patch)) {
@@ -92,15 +93,13 @@
   }
   function aviso() {
     let a = document.getElementById("pf-aviso");
-    if (ligada()) { if (a) a.remove(); return; }
+    if (ligada() || Date.now() - inicio > 12000) { if (a) a.remove(); return; }
     if (!a) {
       a = document.createElement("div"); a.id = "pf-aviso";
       a.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;background:#22133f;color:#fff;border-radius:14px;padding:12px 16px;font:14px/1.4 var(--f-body);max-width:560px;box-shadow:0 8px 30px rgb(0 0 0 / .25)";
       document.body.appendChild(a);
     }
-    a.innerHTML = base.exportedAt
-      ? "Mostrando a última cópia. Para atualizar, abra a Fila no Claude e clique em <b>Abrir painel</b> (lá embaixo, na barra roxa)."
-      : "Para ver a Fila aqui, abra a Fila no Claude e clique em <b>Abrir painel</b>.";
+    a.textContent = "Ligando à Fila do Claude…";
   }
 
   function addPedido(path, op, data) {
